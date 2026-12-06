@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>أربعات</title>
+<meta name="description" content="لغز يومي: ١٦ كلمة في أربع مجموعات مخفية">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf7f0; --ink:#1f1d1a; --muted:#6f6a60; --tile:#ebe5d6; --tile-sel:#4a4337;
+    --l1:#f3d36b; --l2:#a3c77a; --l3:#8fb3e0; --l4:#b78fd6; --line:#d8d0bf;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;
+       display:flex;justify-content:center;min-height:100vh}
+  main{width:100%;max-width:480px;padding:16px 14px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
+  h1{font-size:28px;margin:0;font-weight:800;letter-spacing:0}
+  .meta{color:var(--muted);font-size:14px}
+  .iconbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  .hint{text-align:center;margin:14px 0 10px;font-size:16px}
+  #board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tile{aspect-ratio:1/0.8;background:var(--tile);border:none;border-radius:8px;font:inherit;font-weight:700;
+        font-size:clamp(14px,4.6vw,20px);color:var(--ink);cursor:pointer;padding:2px;user-select:none;
+        transition:transform .12s, background .12s}
+  .tile.sel{background:var(--tile-sel);color:#fff}
+  .tile:active{transform:scale(.96)}
+  .tile.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .group{grid-column:1/-1;border-radius:8px;padding:12px 8px;text-align:center;animation:pop .3s}
+  .group b{display:block;font-size:17px;margin-bottom:3px}
+  .group span{font-size:15px}
+  @keyframes pop{from{transform:scale(.9);opacity:.4}to{transform:scale(1);opacity:1}}
+  .l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--l4)}
+  .mistakes{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0;font-size:15px}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--tile-sel)}
+  .dot.used{background:var(--line)}
+  .controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+  .btn{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:10px 18px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn:disabled{opacity:.35;cursor:default}
+  #toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;
+         font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+  #toast.show{opacity:1}
+  #end{display:none;text-align:center;margin-top:20px}
+  #end h2{margin:6px 0 4px;font-size:22px}
+  .grid{font-size:22px;line-height:1.15;margin:10px 0;direction:ltr;white-space:pre-line}
+  .next{color:var(--muted);font-size:14px;margin-top:12px}
+  dialog{border:none;border-radius:12px;max-width:420px;width:92%;padding:18px;font-family:inherit;color:var(--ink)}
+  dialog::backdrop{background:rgba(0,0,0,.35)}
+  dialog h3{margin-top:0}
+  .arch{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:50vh;overflow:auto}
+  .arch button{font:inherit;padding:8px 0;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .arch button.done{background:var(--l2)}
+  .arch button.lost{background:var(--line)}
+  .stats{display:flex;justify-content:space-around;text-align:center;margin:8px 0 4px}
+  .stats b{display:block;font-size:24px}
+  .stats small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>أربعات</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" id="archBtn">الأرشيف</button>
+      <button class="iconbtn" id="helpBtn">؟</button>
+    </div>
+  </header>
+
+  <p class="hint">كوّن أربع مجموعات من أربع كلمات</p>
+  <div id="board"></div>
+
+  <div id="play">
+    <div class="mistakes"><span>الأخطاء المتبقية:</span><span id="dots"></span></div>
+    <div class="controls">
+      <button class="btn" id="shuffleBtn">خلط</button>
+      <button class="btn" id="clearBtn">إلغاء التحديد</button>
+      <button class="btn primary" id="submitBtn" disabled>تحقّق</button>
+    </div>
+  </div>
+
+  <section id="end">
+    <h2 id="endTitle"></h2>
+    <div class="stats" id="stats"></div>
+    <div class="grid" id="grid"></div>
+    <button class="btn primary" id="shareBtn">شارك النتيجة</button>
+    <div class="next" id="next"></div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<dialog id="help">
+  <h3>طريقة اللعب</h3>
+  <p>أمامك ١٦ كلمة. اعثر على أربع مجموعات، في كل منها أربع كلمات يجمعها رابط واحد.</p>
+  <p>اختر أربع كلمات ثم اضغط «تحقّق». لديك أربعة أخطاء فقط.</p>
+  <p>احذر: بعض الكلمات تبدو مناسبة لأكثر من مجموعة.</p>
+  <p>المجموعات من الأسهل إلى الأصعب: 🟨 🟩 🟦 🟪</p>
+  <p>لغز جديد كل يوم عند منتصف الليل.</p>
+  <button class="btn primary" onclick="this.closest('dialog').close()">فهمت</button>
+</dialog>
+
+<dialog id="archive">
+  <h3>الأرشيف</h3>
+  <div class="arch" id="archList"></div>
+  <p style="margin-bottom:0"><button class="btn" onclick="this.closest('dialog').close()">إغلاق</button></p>
+</dialog>
+
+<script>
+// Puzzles: groups listed easiest (1) to hardest (4).
+const PUZZLES = [
+ [["فواكه",["تفاح","موز","عنب","رمان"]],
+  ["ألوان",["أحمر","أزرق","أخضر","أصفر"]],
+  ["أدوات المطبخ",["ملعقة","سكين","شوكة","قدر"]],
+  ["سور قرآنية بأسماء حيوانات",["بقرة","نحل","نمل","فيل"]]],
+ [["فصول السنة",["ربيع","صيف","خريف","شتاء"]],
+  ["عملات",["ريال","دينار","درهم","جنيه"]],
+  ["أشهر هجرية",["رجب","شعبان","رمضان","صفر"]],
+  ["ابن ...",["بطوطة","سينا","خلدون","رشد"]]],
+ [["طيور",["صقر","حمام","نسر","بومة"]],
+  ["مهن",["طبيب","معلم","مهندس","خباز"]],
+  ["آلات موسيقية",["عود","قانون","ناي","طبلة"]],
+  ["من أسماء السيف",["مهند","حسام","صارم","بتار"]]],
+ [["أثاث",["كرسي","طاولة","سرير","خزانة"]],
+  ["حلويات عربية",["كنافة","بسبوسة","قطايف","لقيمات"]],
+  ["قطع الشطرنج",["ملك","وزير","حصان","فيل"]],
+  ["... الشمس",["عباد","ضربة","كسوف","نظارة"]]],
+ [["الطقس",["مطر","رعد","برق","ضباب"]],
+  ["دول عربية",["مصر","تونس","ليبيا","عمان"]],
+  ["لباس الرجل الخليجي",["ثوب","شماغ","عقال","بشت"]],
+  ["شعراء المعلقات",["عنترة","زهير","لبيد","طرفة"]]],
+ [["خضروات",["جزر","خيار","بصل","طماطم"]],
+  ["الحواس",["سمع","بصر","لمس","ذوق"]],
+  ["أنواع التمور",["سكري","خلاص","عجوة","صقعي"]],
+  ["من أسماء الأسد",["ليث","ضرغام","غضنفر","هزبر"]]],
+ [["أدوات مدرسية",["قلم","ممحاة","مسطرة","دفتر"]],
+  ["من البحر",["موج","مرجان","لؤلؤ","صدف"]],
+  ["القهوة العربية",["دلة","فنجال","هيل","زعفران"]],
+  ["صفات هي أسماء رجال",["جميل","كريم","سعيد","أمين"]]],
+ [["أجزاء الجسم",["رأس","كتف","ركبة","قدم"]],
+  ["مدن سعودية",["جدة","أبها","تبوك","الطائف"]],
+  ["أحجار كريمة",["ياقوت","زمرد","ألماس","فيروز"]],
+  ["أسماء حروف هي كلمات أيضًا",["ألف","عين","نون","كاف"]]],
+ [["حيوانات المزرعة",["بقرة","خروف","ماعز","دجاجة"]],
+  ["أيام الأسبوع",["سبت","أحد","خميس","جمعة"]],
+  ["رمضان",["سحور","إفطار","تراويح","فانوس"]],
+  ["من أسماء الإبل",["ناقة","بعير","هجين","قعود"]]],
+ [["الصحراء",["كثيب","واحة","سراب","قافلة"]],
+  ["رياضات",["سباحة","تنس","ملاكمة","جري"]],
+  ["أسماء بنات هي أسماء زهور",["ياسمين","نرجس","وردة","زهرة"]],
+  ["أشياء لها مفاتيح",["باب","بيانو","خريطة","سيارة"]]],
+];
+
+const LAUNCH = new Date(2026, 11, 6); // puzzle #1 = 6 Dec 2026, local time
+const SQ = ["🟨","🟩","🟦","🟪"];
+const MAX_MISTAKES = 4;
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const $ = id => document.getElementById(id);
+
+function todayIndex(){
+  const now = new Date(); now.setHours(0,0,0,0);
+  const days = Math.round((now - LAUNCH) / 86400000);
+  return Math.max(0, Math.min(days, PUZZLES.length - 1)); // newest puzzle available
+}
+const latest = todayIndex();
+let idx = latest;
+const params = new URLSearchParams(location.search);
+if (params.has("p")) { const p = parseInt(params.get("p"),10)-1; if (p>=0 && p<=latest) idx = p; }
+
+// Seeded shuffle so everyone sees the same starting board.
+function rng(seed){ return () => { seed = (seed*1664525 + 1013904223) % 4294967296; return seed/4294967296; }; }
+function shuffle(a, r=Math.random){ for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+const store = {
+  get(k,d){ try{ return JSON.parse(localStorage.getItem("arbaat:"+k)) ?? d; }catch{ return d; } },
+  set(k,v){ try{ localStorage.setItem("arbaat:"+k, JSON.stringify(v)); }catch{} }
+};
+
+let state, words, selected;
+
+function load(){
+  const P = PUZZLES[idx];
+  state = store.get("p"+idx, null) || { solved:[], guesses:[], mistakes:0, done:false };
+  const solvedWords = new Set(state.solved.flatMap(g => P[g][1]));
+  words = shuffle(P.flatMap(g => g[1]), rng(idx*7919+17)).filter(w => !solvedWords.has(w));
+  selected = new Set();
+  $("meta").textContent = "لغز رقم " + AR(idx+1) + (idx===latest ? " · اليوم" : " · من الأرشيف");
+  render();
+}
+
+function groupOf(w){ return PUZZLES[idx].findIndex(g => g[1].includes(w)); }
+
+function render(){
+  const P = PUZZLES[idx], board = $("board");
+  board.innerHTML = "";
+  const order = state.done && state.solved.length < 4
+      ? state.solved.concat([0,1,2,3].filter(g => !state.solved.includes(g)))
+      : state.solved;
+  for (const g of order){
+    const d = document.createElement("div");
+    d.className = "group l"+(g+1);
+    d.innerHTML = `<b>${P[g][0]}</b><span>${P[g][1].join("، ")}</span>`;
+    board.appendChild(d);
+  }
+  if (!state.done){
+    for (const w of words){
+      const b = document.createElement("button");
+      b.className = "tile" + (selected.has(w) ? " sel" : "");
+      b.textContent = w;
+      b.onclick = () => toggle(w);
+      board.appendChild(b);
+    }
+  }
+  $("dots").innerHTML = Array.from({length:MAX_MISTAKES},(_,i)=>`<span class="dot${i < state.mistakes ? " used":""}"></span>`).join("");
+  $("submitBtn").disabled = selected.size !== 4;
+  $("play").style.display = state.done ? "none" : "";
+  $("end").style.display = state.done ? "block" : "none";
+  if (state.done) renderEnd();
+}
+
+function toggle(w){
+  if (selected.has(w)) selected.delete(w);
+  else if (selected.size < 4) selected.add(w);
+  render();
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("show"), 1600);
+}
+
+function submit(){
+  if (selected.size !== 4) return;
+  const pick = [...selected], key = pick.slice().sort().join("|");
+  if (state.guesses.some(g => g.slice().sort().join("|") === key)) { toast("جرّبت هذه من قبل"); return; }
+  state.guesses.push(pick);
+  const gs = pick.map(groupOf);
+  const counts = {}; gs.forEach(g => counts[g]=(counts[g]||0)+1);
+  const best = Math.max(...Object.values(counts));
+  if (best === 4){
+    state.solved.push(gs[0]);
+    words = words.filter(w => !selected.has(w));
+    selected.clear();
+    if (state.solved.length === 4) finish(true);
+  } else {
+    state.mistakes++;
+    document.querySelectorAll(".tile.sel").forEach(el => { el.classList.add("shake"); setTimeout(()=>el.classList.remove("shake"),400); });
+    toast(best === 3 ? "قريب! ينقصك كلمة واحدة" : "ليست مجموعة");
+    if (state.mistakes >= MAX_MISTAKES) { setTimeout(()=>finish(false), 500); }
+  }
+  store.set("p"+idx, state);
+  setTimeout(render, best===4 ? 0 : 420);
+}
+
+function finish(won){
+  state.done = true; state.won = won;
+  store.set("p"+idx, state);
+  if (idx === latest){ // streak only for today's puzzle
+    const s = store.get("stats", {played:0, won:0, streak:0, best:0, last:-1});
+    if (s.last !== idx){
+      s.played++; if (won){ s.won++; s.streak = (s.last === idx-1 ? s.streak : 0) + 1; s.best = Math.max(s.best, s.streak); } else s.streak = 0;
+      s.last = idx; store.set("stats", s);
+    }
+  }
+  selected.clear(); render();
+}
+
+function gridText(){
+  return state.guesses.map(g => g.map(w => SQ[groupOf(w)]).join("")).join("\n");
+}
+
+function renderEnd(){
+  $("endTitle").textContent = state.won
+    ? (state.mistakes === 0 ? "مثالي! بلا أخطاء" : "أحسنت!")
+    : "انتهت المحاولات";
+  const s = store.get("stats", {played:0, won:0, streak:0, best:0});
+  $("stats").innerHTML = [["لعبت",s.played],["فزت %",s.played?Math.round(100*s.won/s.played):0],["السلسلة",s.streak],["الأفضل",s.best]]
+    .map(([l,v])=>`<div><b>${AR(v)}</b><small>${l}</small></div>`).join("");
+  $("grid").textContent = gridText();
+  tick();
+}
+
+function tick(){
+  if (!state.done) return;
+  const now = new Date(), mid = new Date(now); mid.setHours(24,0,0,0);
+  const sec = Math.floor((mid-now)/1000), h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), x = sec%60;
+  $("next").textContent = latest >= PUZZLES.length-1 && idx===latest
+    ? "لغز جديد قريبًا"
+    : "اللغز القادم بعد " + AR([h,m,x].map(n=>String(n).padStart(2,"0")).join(":"));
+}
+setInterval(tick, 1000);
+
+async function share(){
+  const url = location.origin + location.pathname;
+  const text = "أربعات #" + AR(idx+1) + "\n" + gridText() + "\n" + url;
+  if (navigator.share) { try { await navigator.share({text}); return; } catch(e){ if (e.name==="AbortError") return; } }
+  try { await navigator.clipboard.writeText(text); toast("نُسخت النتيجة"); }
+  catch { prompt("انسخ النتيجة:", text); }
+}
+
+function openArchive(){
+  const list = $("archList"); list.innerHTML = "";
+  for (let i = latest; i >= 0; i--){
+    const st = store.get("p"+i, null), b = document.createElement("button");
+    b.textContent = "#" + AR(i+1);
+    if (st?.done) b.className = st.won ? "done" : "lost";
+    b.onclick = () => { idx = i; history.replaceState(null,"","?p="+(i+1)); $("archive").close(); load(); };
+    list.appendChild(b);
+  }
+  $("archive").showModal();
+}
+
+$("submitBtn").onclick = submit;
+$("shuffleBtn").onclick = () => { shuffle(words); render(); };
+$("clearBtn").onclick = () => { selected.clear(); render(); };
+$("shareBtn").onclick = share;
+$("helpBtn").onclick = () => $("help").showModal();
+$("archBtn").onclick = openArchive;
+load();
+if (!store.get("seenHelp", false)) { $("help").showModal(); store.set("seenHelp", true); }
+</script>
+</body>
+</html>
