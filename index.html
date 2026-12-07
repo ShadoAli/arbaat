@@ -136,6 +136,7 @@
       <button class="iconbtn" id="helpBtn" aria-label="طريقة اللعب" title="طريقة اللعب"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></button>
     </div>
   </header>
+  <nav id="hub"></nav>
 
   <noscript><p class="hint">تحتاج اللعبة إلى تفعيل جافاسكربت في المتصفح.</p></noscript>
   <p class="hint" id="hint">كوّن أربع مجموعات من أربع كلمات</p>
@@ -165,6 +166,7 @@
       <button class="link" id="endStatsBtn">إحصاءاتي</button>
       <button class="btn" id="install">أضفها إلى الشاشة الرئيسية</button>
     </div>
+    <div class="also" id="also"></div>
   </section>
 
   <footer>
@@ -206,10 +208,11 @@
   <div class="close"><button class="btn" data-close>إغلاق</button></div>
 </dialog>
 
+<script src="hub.js"></script>
 <script src="puzzles.js"></script>
 <script>
 "use strict";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const PUZZLES = window.PUZZLES || [];
 const LAUNCH = [2026, 11, 6];               // puzzle #1 = 6 Dec 2026 (local day)
 const SQ = ["🟨","🟩","🟦","🟪"];
@@ -397,6 +400,7 @@ function renderEnd(){
   const prev = latestUnplayed();
   $("prevBtn").hidden = prev < 0;
   if (prev >= 0){ $("prevBtn").textContent = "العب لغز #" + AR(prev+1); $("prevBtn").onclick = () => go(prev); }
+  if (window.HUB){ if (idx === latest && !outOfPuzzles) HUB.finished("arbaat"); HUB.also($("also"), "arbaat"); }
   tick();
 }
 function latestUnplayed(){ for (let i = latest; i >= 0; i--) if (i !== idx && !getPuzzleState(i)?.done) return i; return -1; }
@@ -481,6 +485,7 @@ $("ver").textContent = "الإصدار " + AR(VERSION);
 
 if (!PUZZLES.length){ $("hint").textContent = "تعذّر تحميل الألغاز، أعد تحميل الصفحة"; }
 else {
+  if (window.HUB) HUB.strip("arbaat");
   load();
   if (!store.get("seenHelp", false)) { $("help").showModal(); store.set("seenHelp", true); }
 }

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تلميح · لغز عربي يومي</title>
+<meta name="description" content="لغز يومي: كلمة واحدة مخفية وخمسة تلميحات من الغامض إلى الواضح. كم تلميحًا تحتاج؟">
+<link rel="canonical" href="https://shadoali.github.io/arbaat/talmih/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="تلميح · لغز عربي يومي">
+<meta property="og:description" content="كلمة واحدة وخمسة تلميحات. هل تعرفها من التلميح الأول؟">
+<meta property="og:url" content="https://shadoali.github.io/arbaat/talmih/">
+<meta property="og:image" content="https://shadoali.github.io/arbaat/og.png">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17150f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تلميح">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf7f0; --ink:#1f1d1a; --muted:#5f5a50; --tile:#ebe5d6; --tile-sel:#4a4337;
+    --card:#fff; --line:#d8d0bf; --focus:#2f6fdb;
+    --l1:#f3d36b; --l2:#a3c77a; --l3:#8fb3e0; --l4:#b78fd6; --bad:#e3a08f; --group-ink:#1f1d1a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#17150f; --ink:#f2ede2; --muted:#b4ad9f; --tile:#2c2920; --tile-sel:#e9e2d2;
+           --card:#221f18; --line:#3d392e; --focus:#7aa7ff; }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:16px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,"Geeza Pro","Segoe UI",system-ui,sans-serif;
+       display:flex;justify-content:center;min-height:100vh;min-height:100dvh}
+  main{width:100%;max-width:500px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  button,input{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{display:flex;flex-direction:column;justify-content:space-between;width:30px;height:30px;flex:none}
+  .logo i{height:4px;border-radius:2px;background:var(--line)}
+  .logo i:nth-child(1){width:40%;background:var(--l4)}.logo i:nth-child(2){width:55%;background:var(--l3)}
+  .logo i:nth-child(3){width:70%;background:var(--l2)}.logo i:nth-child(4){width:85%;background:var(--l1)}.logo i:nth-child(5){width:100%;background:var(--ink)}
+  h1{font-size:1.7rem;margin:0;font-weight:800;line-height:1.1}
+  .meta{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:400px){ .hijri{display:none} }
+  .tools{display:flex;gap:4px;flex:none}
+  .iconbtn{width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:50%;cursor:pointer;padding:0}
+  .iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .hint{text-align:center;margin:14px 0 10px;font-size:1rem}
+  #clues{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+  #clues li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.55;font-size:1.05rem;animation:pop .3s}
+  #clues li .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.9rem;background:var(--tile)}
+  #clues li.locked{background:transparent;border-style:dashed;color:var(--muted);animation:none;font-size:.95rem}
+  #clues li.locked .n{background:transparent;border:1px dashed var(--line)}
+  #clues li.miss .n{background:var(--bad);color:var(--group-ink)}
+  #clues li.win .n{background:var(--l2);color:var(--group-ink)}
+  #clues li small{display:block;color:var(--muted);font-size:.82rem}
+  #clues li s{color:var(--muted)}
+  @keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:scale(1);opacity:1}}
+  form{display:flex;gap:8px;margin:16px 0 10px}
+  #guess{flex:1;min-width:0;min-height:48px;border:1.5px solid var(--ink);border-radius:999px;padding:8px 16px;background:var(--card);font-size:1.1rem}
+  #guess.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+  .btn{min-height:46px;color:var(--ink);border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:8px 18px;font-size:1rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn.primary{background:var(--ink);color:var(--bg)}
+  .btn:disabled{opacity:.35;cursor:default}
+  #toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;
+         font-size:.95rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+  #toast.show{opacity:1}
+  #end{display:none;text-align:center;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 12px}
+  #end h2{margin:4px 0 2px;font-size:1.4rem}
+  .answer{font-size:1.6rem;font-weight:800;margin:8px 0 0}
+  .sub{color:var(--muted);font-size:.9rem;margin:0}
+  .grid{font-size:1.4rem;line-height:1.15;margin:12px 0;direction:ltr}
+  .share{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .next{color:var(--muted);font-size:.9rem;margin-top:12px}
+  .more{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .link{background:none;border:none;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:.95rem;padding:8px}
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:.78rem;line-height:1.6}
+  dialog{border:none;border-radius:14px;max-width:440px;width:92%;padding:18px;color:var(--ink);background:var(--card);max-height:88vh}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  dialog h3{margin:0 0 10px;font-size:1.25rem}
+  dialog p, dialog li{line-height:1.6}
+  dialog ul{padding-inline-start:20px;margin:6px 0}
+  .close{display:flex;justify-content:center;margin-top:12px}
+  .arch{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:48vh;overflow:auto;padding:2px}
+  .arch button{padding:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;line-height:1.2;min-height:48px}
+  .arch button small{display:block;font-size:.7rem;color:var(--muted)}
+  .arch button.done{background:var(--l2);color:var(--group-ink)} .arch button.done small{color:var(--group-ink)}
+  .arch button.lost{background:var(--line)}
+  .arch button.cur{outline:2px solid var(--ink)}
+  .stats{display:flex;justify-content:space-around;text-align:center;margin:8px 0 4px}
+  .stats b{display:block;font-size:1.6rem}
+  .stats small{color:var(--muted)}
+  .dist{margin-top:12px}
+  .bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.85rem}
+  .bar span:first-child{width:72px;flex:none}
+  .bar i{display:block;height:22px;min-width:24px;background:var(--tile);border-radius:4px;font-style:normal;padding:0 6px;line-height:22px;text-align:left}
+  .bar i.hi{background:var(--l2);color:var(--group-ink)}
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div style="min-width:0">
+        <h1>تلميح</h1>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="iconbtn" id="statsBtn" aria-label="الإحصاءات" title="الإحصاءات"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V4M19 20v-6"/></svg></button>
+      <button class="iconbtn" id="archBtn" aria-label="الأرشيف" title="الأرشيف"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+      <button class="iconbtn" id="helpBtn" aria-label="طريقة اللعب" title="طريقة اللعب"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></button>
+    </div>
+  </header>
+  <nav id="hub"></nav>
+
+  <noscript><p class="hint">تحتاج اللعبة إلى تفعيل جافاسكربت في المتصفح.</p></noscript>
+  <p class="hint" id="hint">ما الكلمة المخفية؟</p>
+  <ol id="clues" aria-live="polite"></ol>
+
+  <div id="play">
+    <form id="form" autocomplete="off">
+      <input id="guess" type="text" inputmode="text" enterkeyhint="send" maxlength="40" placeholder="اكتب تخمينك" aria-label="تخمينك" autocapitalize="off" spellcheck="false">
+      <button class="btn primary" id="guessBtn" type="submit">خمّن</button>
+    </form>
+    <div class="controls">
+      <button class="btn" id="moreBtn" type="button">تلميح آخر</button>
+    </div>
+  </div>
+
+  <section id="end" aria-live="polite">
+    <h2 id="endTitle"></h2>
+    <p class="answer" id="answer"></p>
+    <p class="sub" id="endSub"></p>
+    <div class="grid" id="grid" aria-hidden="true"></div>
+    <div class="share">
+      <button class="btn primary" id="shareBtn">شارك النتيجة</button>
+      <a class="btn" id="waBtn" target="_blank" rel="noopener">واتساب</a>
+      <a class="btn" id="xBtn" target="_blank" rel="noopener">إكس</a>
+    </div>
+    <div class="next" id="next"></div>
+    <div class="more">
+      <button class="link" id="prevBtn" hidden></button>
+      <button class="link" id="endStatsBtn">إحصاءاتي</button>
+    </div>
+    <div class="also" id="also"></div>
+  </section>
+
+  <footer>
+    <div>لغز جديد كل يوم · تقدّمك محفوظ على جهازك فقط</div>
+    <div id="ver"></div>
+  </footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <h3 id="helpTitle">طريقة اللعب</h3>
+  <ul>
+    <li>كلمة واحدة مخفية كل يوم.</li>
+    <li>يظهر التلميح الأول غامضًا، ثم تزداد التلميحات وضوحًا.</li>
+    <li>كل تخمين خاطئ أو «تلميح آخر» يكشف التلميح التالي.</li>
+    <li>لديك ٥ تلميحات. كلما خمّنت أبكر كانت نتيجتك أفضل.</li>
+    <li>لا تقلق من الهمزات والتشكيل و«ال»، فهي لا تُحسب.</li>
+  </ul>
+  <p style="margin-bottom:4px"><b>مثال</b></p>
+  <p class="sub">١. يبني بيته بنفسه. ٢. يعمل ليلًا ونهارًا. ٣. يصنع خيوطًا أقوى من الفولاذ وزنًا بوزن…</p>
+  <p class="sub">الجواب: عنكبوت.</p>
+  <p class="sub">لغز جديد كل يوم عند منتصف الليل.</p>
+  <div class="close"><button class="btn primary" data-close>ابدأ</button></div>
+</dialog>
+
+<dialog id="archive" aria-labelledby="archTitle">
+  <h3 id="archTitle">الأرشيف</h3>
+  <p class="sub" id="archSum" style="margin-bottom:10px"></p>
+  <div class="arch" id="archList"></div>
+  <div class="close"><button class="btn" data-close>إغلاق</button></div>
+</dialog>
+
+<dialog id="statsDlg" aria-labelledby="statsTitle">
+  <h3 id="statsTitle">إحصاءاتي</h3>
+  <div class="stats" id="stats"></div>
+  <div class="dist" id="dist"></div>
+  <p class="sub">تُحسب ألغاز اليوم فقط، لا الأرشيف.</p>
+  <div class="close"><button class="btn" data-close>إغلاق</button></div>
+</dialog>
+
+<script src="../hub.js"></script>
+<script src="data.js"></script>
+<script>
+"use strict";
+const VERSION = "1.2.0";
+const DAYS = window.TALMIH || [];
+const LAUNCH = [2026, 11, 6];               // #1 = 6 Dec 2026, same as أربعات
+const MAX = 5;
+const SITE = "https://shadoali.github.io/arbaat/talmih/";
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const $ = id => document.getElementById(id);
+
+function dayNumber(d){ return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+const DAY0 = Math.floor(Date.UTC(...LAUNCH) / 86400000);
+const todayRaw = dayNumber(new Date()) - DAY0;
+const latest = Math.max(0, Math.min(todayRaw, DAYS.length - 1));
+const outOfPuzzles = todayRaw > DAYS.length - 1;
+function dateOf(i){ return new Date(LAUNCH[0], LAUNCH[1], LAUNCH[2] + i); }
+const fmt = (opts, cal) => { try { return new Intl.DateTimeFormat("ar-SA-u-ca-" + cal + "-nu-arab", opts); } catch { return null; } };
+const fShort = fmt({day:"numeric", month:"long"}, "gregory");
+const fHijri = fmt({day:"numeric", month:"long"}, "islamic-umalqura");
+const shortLabel = i => fShort ? fShort.format(dateOf(i)) : AR(i+1);
+
+let idx = latest;
+const qp = parseInt(new URLSearchParams(location.search).get("p"), 10);
+if (Number.isFinite(qp) && qp >= 1 && qp - 1 <= latest) idx = qp - 1;
+
+// Forgiving Arabic match. Same rules as norm() in tools/build_games.py.
+function norm(s){
+  s = String(s).toLowerCase().replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+    .replace(/[^\p{L}\p{N}\s_]/gu, " ");
+  return s.split(/\s+/).filter(Boolean).map(w => w.startsWith("ال") && w.length > 3 ? w.slice(2) : w).join(" ");
+}
+const key = s => norm(s).replace(/ /g, "");
+function sig(d){ let h = 0; for (const ch of [d.a, ...d.c].join("|")) h = (h*31 + ch.charCodeAt(0)) | 0; return h; }
+
+// Storage: localStorage if allowed, else memory for this visit.
+const mem = {};
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem("talmih:"+k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); }catch{ return k in mem ? mem[k] : d; } },
+  set(k,v){ mem[k] = v; try{ localStorage.setItem("talmih:"+k, JSON.stringify(v)); }catch{} }
+};
+const emptyStats = () => ({played:0, won:0, streak:0, best:0, last:-99, dist:[0,0,0,0,0]});
+function getStats(){
+  const s = Object.assign(emptyStats(), store.get("stats", {}));
+  if (!Array.isArray(s.dist) || s.dist.length !== MAX) s.dist = [0,0,0,0,0];
+  if (s.last < latest - 1) s.streak = 0;
+  return s;
+}
+function getState(i){ const st = store.get("p"+i, null); return st && st.sig === sig(DAYS[i]) ? st : null; }
+
+let state, D;
+
+function load(){
+  D = DAYS[idx];
+  state = getState(idx) || { sig:sig(D), shown:1, marks:[], guesses:[], done:false };
+  $("meta").textContent = "لغز #" + AR(idx+1) + "، " + (fShort ? fShort.format(dateOf(idx)) : "");
+  if (fHijri){ const h = document.createElement("span"); h.className = "hijri"; h.textContent = "، " + fHijri.format(dateOf(idx)); $("meta").appendChild(h); }
+  document.title = "تلميح #" + AR(idx+1) + " · لغز عربي يومي";
+  $("guess").value = "";
+  render();
+}
+
+function render(){
+  const ol = $("clues"); ol.replaceChildren();
+  const shown = state.done ? MAX : state.shown;
+  for (let i = 0; i < MAX; i++){
+    const li = document.createElement("li"), n = document.createElement("span"), t = document.createElement("div");
+    n.className = "n"; n.textContent = AR(i+1); n.setAttribute("aria-hidden", "true");
+    if (i < shown){
+      t.textContent = D.c[i];
+      const m = state.marks[i];
+      if (m === "w") li.className = "win";
+      else if (m === "x" || m === "s") li.className = "miss";
+      const g = state.guesses.filter(g => g.at === i);
+      if (g.length){ const sm = document.createElement("small"), s = document.createElement("s"); s.textContent = g.map(g => g.g).join("، "); sm.append("خمّنت: ", s); t.appendChild(sm); }
+      li.setAttribute("aria-label", "التلميح " + AR(i+1) + ": " + D.c[i]);
+    } else {
+      li.className = "locked"; t.textContent = "التلميح " + AR(i+1);
+    }
+    li.append(n, t); ol.appendChild(li);
+  }
+  $("moreBtn").textContent = state.shown >= MAX ? "أظهر الجواب" : "تلميح آخر";
+  $("play").style.display = state.done ? "none" : "";
+  $("hint").style.display = state.done ? "none" : "";
+  $("end").style.display = state.done ? "block" : "none";
+  if (state.done) renderEnd();
+}
+
+function toast(msg, ms=1700){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("show"), ms);
+}
+function start(){ if (!state.started){ state.started = Date.now(); } }
+
+function guess(e){
+  if (e) e.preventDefault();
+  if (state.done) return;
+  const raw = $("guess").value.trim(), k = key(raw);
+  if (!k) { $("guess").focus(); return; }
+  start();
+  if (state.guesses.some(g => key(g.g) === k)) { toast("جرّبتها من قبل"); return; }
+  const ok = [D.a, ...(D.alts || [])].some(a => key(a) === k);
+  state.guesses.push({g: raw.slice(0, 40), at: state.shown - 1});
+  $("guess").value = "";
+  if (ok){ state.marks[state.shown - 1] = "w"; finish(true); return; }
+  state.marks[state.shown - 1] = "x";
+  const el = $("guess"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+  if (navigator.vibrate) try { navigator.vibrate(120); } catch {}
+  next("ليست هي");
+}
+
+function more(){
+  if (state.done) return;
+  start();
+  if (!state.marks[state.shown - 1]) state.marks[state.shown - 1] = "s";
+  next();
+}
+
+function next(msg){
+  if (state.shown >= MAX){ finish(false); return; }
+  state.shown++;
+  store.set("p"+idx, state);
+  if (msg) toast(msg + "، إليك تلميحًا آخر");
+  render();
+  $("guess").focus({preventScroll:true});
+}
+
+function finish(won){
+  state.won = won; state.done = true;
+  if (won) state.score = state.shown;
+  if (state.started) state.ms = Date.now() - state.started;
+  store.set("p"+idx, state);
+  if (idx === latest && !outOfPuzzles){
+    const s = getStats();
+    if (s.last !== idx){
+      s.played++;
+      if (won){ s.won++; s.streak = (s.last === idx-1 ? s.streak : 0) + 1; s.best = Math.max(s.best, s.streak); s.dist[state.score-1]++; }
+      else s.streak = 0;
+      s.last = idx; store.set("stats", s);
+    }
+  }
+  render();
+  scrollTo({top:0, behavior:"smooth"});
+}
+
+function squares(){ return Array.from({length:MAX}, (_,i) => state.won && i === state.score-1 ? "🟩" : i < (state.won ? state.score-1 : MAX) ? "🟥" : "⬜").join(""); }
+function timeText(ms){ const s = Math.round(ms/1000); return s >= 3600 ? "أكثر من ساعة" : "⁦" + AR(Math.floor(s/60) + ":" + String(s%60).padStart(2,"0")) + "⁩"; }
+function shareText(){
+  const head = "تلميح #" + AR(idx+1) + " " + (state.won ? AR(state.score) : "✗") + "/" + AR(MAX);
+  return head + "\n" + squares() + "\n" + SITE + (idx === latest ? "" : "?p=" + (idx+1));
+}
+
+function renderEnd(){
+  $("endTitle").textContent = state.won ? (state.score === 1 ? "من أول تلميح!" : state.score <= 3 ? "أحسنت!" : "عرفتها في النهاية!") : "لم تعرفها هذه المرة";
+  $("answer").textContent = D.a;
+  $("endSub").textContent = (state.won ? "عرفتها من التلميح " + AR(state.score) : "الجواب في الأعلى") + (state.ms ? " · " + timeText(state.ms) : "");
+  $("grid").textContent = squares();
+  const t = encodeURIComponent(shareText());
+  $("waBtn").href = "https://wa.me/?text=" + t;
+  $("xBtn").href = "https://x.com/intent/post?text=" + t;
+  const prev = latestUnplayed();
+  $("prevBtn").hidden = prev < 0;
+  if (prev >= 0){ $("prevBtn").textContent = "العب لغز #" + AR(prev+1); $("prevBtn").onclick = () => go(prev); }
+  if (window.HUB){ if (idx === latest && !outOfPuzzles) HUB.finished("talmih"); HUB.also($("also"), "talmih"); }
+  tick();
+}
+function latestUnplayed(){ for (let i = latest; i >= 0; i--) if (i !== idx && !getState(i)?.done) return i; return -1; }
+
+function tick(){
+  if (!state || !state.done) return;
+  if (outOfPuzzles || DAYS.length - 1 <= latest){ $("next").textContent = "ألغاز جديدة قريبًا"; return; }
+  const now = new Date(), mid = new Date(now); mid.setHours(24,0,0,0);
+  const sec = Math.max(0, Math.floor((mid-now)/1000)), h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), x = sec%60;
+  $("next").textContent = "اللغز القادم بعد ⁦" + AR([h,m,x].map(n=>String(n).padStart(2,"0")).join(":")) + "⁩";
+  if (sec === 0) setTimeout(() => location.reload(), 1500);
+}
+setInterval(tick, 1000);
+
+async function share(){
+  const text = shareText();
+  if (navigator.share) { try { await navigator.share({text}); return; } catch(e){ if (e.name === "AbortError") return; } }
+  if (await copy(text)) toast("نُسخت النتيجة، الصقها في أي محادثة");
+}
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch {}
+  ta.remove(); if (!ok) toast("تعذّر النسخ"); return ok;
+}
+
+function go(i){
+  idx = i;
+  try { history.replaceState(null, "", i === latest ? location.pathname : "?p=" + (i+1)); } catch {}
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  load(); scrollTo({top:0});
+}
+
+function openArchive(){
+  const list = $("archList"); list.replaceChildren();
+  let solved = 0;
+  for (let i = latest; i >= 0; i--){
+    const st = getState(i), b = document.createElement("button"), sm = document.createElement("small");
+    b.textContent = "#" + AR(i+1); sm.textContent = i === latest && !outOfPuzzles ? "اليوم" : shortLabel(i); b.appendChild(sm);
+    if (st?.done){ b.className = st.won ? "done" : "lost"; if (st.won) solved++; }
+    if (i === idx) b.classList.add("cur");
+    b.setAttribute("aria-label", "لغز " + AR(i+1) + (st?.done ? (st.won ? "، محلول" : "، لم يُحل") : ""));
+    b.onclick = () => go(i);
+    list.appendChild(b);
+  }
+  $("archSum").textContent = "حللت " + AR(solved) + " من " + AR(latest+1);
+  $("archive").showModal();
+}
+
+function openStats(){
+  const s = getStats();
+  $("stats").innerHTML = [["لعبت",s.played],["نسبة الفوز",(s.played?Math.round(100*s.won/s.played):0)+"٪"],["السلسلة",s.streak],["الأفضل",s.best]]
+    .map(([l,v])=>`<div><b>${AR(v)}</b><small>${l}</small></div>`).join("");
+  const max = Math.max(1, ...s.dist), today = getState(latest);
+  $("dist").innerHTML = "<b>الفوز حسب التلميح</b>" + s.dist.map((c,m) =>
+    `<div class="bar"><span>التلميح ${AR(m+1)}</span><i class="${today?.won && today.score === m+1 ? "hi" : ""}" style="width:${8 + 82*c/max}%">${AR(c)}</i></div>`).join("");
+  $("statsDlg").showModal();
+}
+
+$("form").addEventListener("submit", guess);
+$("moreBtn").onclick = more;
+$("shareBtn").onclick = share;
+$("helpBtn").onclick = () => $("help").showModal();
+$("archBtn").onclick = openArchive;
+$("statsBtn").onclick = openStats;
+$("endStatsBtn").onclick = openStats;
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+$("ver").textContent = "الإصدار " + AR(VERSION);
+
+if (window.HUB) HUB.strip("talmih");
+if (!DAYS.length){ $("hint").textContent = "تعذّر تحميل الألغاز، أعد تحميل الصفحة"; $("play").style.display = "none"; }
+else {
+  load();
+  if (!store.get("seenHelp", false)) { $("help").showModal(); store.set("seenHelp", true); }
+}
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js").catch(() => {});
+</script>
+</body>
+</html>

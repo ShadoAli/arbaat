@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رتّب · لغز عربي يومي</title>
+<meta name="description" content="لغز يومي: خمس كلمات مبعثرة يجمعها موضوع واحد. رتّب الحروف بأسرع وقت وبأقل تلميحات.">
+<link rel="canonical" href="https://shadoali.github.io/arbaat/rattib/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="رتّب · لغز عربي يومي">
+<meta property="og:description" content="خمس كلمات مبعثرة وموضوع واحد. كم ثانية تحتاج؟">
+<meta property="og:url" content="https://shadoali.github.io/arbaat/rattib/">
+<meta property="og:image" content="https://shadoali.github.io/arbaat/og.png">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17150f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رتّب">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf7f0; --ink:#1f1d1a; --muted:#5f5a50; --tile:#ebe5d6; --tile-sel:#4a4337;
+    --card:#fff; --line:#d8d0bf; --focus:#2f6fdb;
+    --l1:#f3d36b; --l2:#a3c77a; --l3:#8fb3e0; --l4:#b78fd6; --group-ink:#1f1d1a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#17150f; --ink:#f2ede2; --muted:#b4ad9f; --tile:#2c2920; --tile-sel:#e9e2d2;
+           --card:#221f18; --line:#3d392e; --focus:#7aa7ff; }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:16px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,"Geeza Pro","Segoe UI",system-ui,sans-serif;
+       display:flex;justify-content:center;min-height:100vh;min-height:100dvh}
+  main{width:100%;max-width:500px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{display:flex;align-items:flex-end;gap:2px;width:30px;height:30px;flex:none}
+  .logo i{flex:1;border-radius:2px}
+  .logo i:nth-child(1){height:40%;background:var(--l1)}.logo i:nth-child(2){height:60%;background:var(--l2)}
+  .logo i:nth-child(3){height:80%;background:var(--l3)}.logo i:nth-child(4){height:100%;background:var(--l4)}
+  h1{font-size:1.7rem;margin:0;font-weight:800;line-height:1.1}
+  .meta{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:400px){ .hijri{display:none} }
+  .tools{display:flex;gap:4px;flex:none}
+  .iconbtn{width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:50%;cursor:pointer;padding:0}
+  .iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .theme{text-align:center;margin:14px 0 4px;font-size:1rem}
+  .theme b{font-size:1.25rem}
+  .status{display:flex;justify-content:center;align-items:center;gap:14px;color:var(--muted);font-size:.9rem;margin-bottom:10px}
+  .dots{display:flex;gap:6px}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--line);transition:background .25s}
+  .dot.ok{background:var(--l2)}.dot.cur{background:var(--tile-sel)}
+  #solved{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
+  #solved span{background:var(--l2);color:var(--group-ink);border-radius:999px;padding:4px 12px;font-weight:700;animation:pop .3s}
+  #solved span.h{background:var(--l1)}
+  .meaning{text-align:center;margin:6px 0 14px;font-size:1.05rem;min-height:1.6em}
+  .row{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+  .slot,.ltr{width:min(10vw,52px);height:min(12vw,52px);min-width:32px;min-height:44px;border-radius:8px;font-weight:800;
+        font-size:clamp(1.2rem,6vw,1.6rem);display:grid;place-items:center;padding:0;user-select:none;-webkit-user-select:none}
+  .slot{border:2px dashed var(--line);background:transparent;cursor:pointer}
+  .slot.full{border-style:solid;border-color:var(--ink);background:var(--card)}
+  .slot.lock{background:var(--l1);color:var(--group-ink);border-color:var(--l1);cursor:default}
+  #slots.good .slot{background:var(--l2);border-color:var(--l2);color:var(--group-ink)}
+  #slots.shake{animation:shake .4s}
+  .ltr{border:none;background:var(--tile);cursor:pointer;transition:transform .12s}
+  .ltr:active{transform:scale(.94)}
+  .ltr.used{visibility:hidden}
+  #tiles{margin:18px 0}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes pop{from{transform:scale(.9);opacity:.4}to{transform:scale(1);opacity:1}}
+  .controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+  .btn{min-height:46px;color:var(--ink);border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:8px 18px;font-size:1rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn.primary{background:var(--ink);color:var(--bg)}
+  .btn:disabled{opacity:.35;cursor:default}
+  #toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;
+         font-size:.95rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+  #toast.show{opacity:1}
+  #end{display:none;text-align:center;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 12px}
+  #end h2{margin:4px 0 2px;font-size:1.4rem}
+  .sub{color:var(--muted);font-size:.9rem;margin:0}
+  .grid{font-size:1.4rem;line-height:1.15;margin:12px 0;direction:ltr}
+  .words{margin:10px 0 0;line-height:1.8}
+  .share{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .next{color:var(--muted);font-size:.9rem;margin-top:12px}
+  .more{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .link{background:none;border:none;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:.95rem;padding:8px}
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:.78rem;line-height:1.6}
+  dialog{border:none;border-radius:14px;max-width:440px;width:92%;padding:18px;color:var(--ink);background:var(--card);max-height:88vh}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  dialog h3{margin:0 0 10px;font-size:1.25rem}
+  dialog p, dialog li{line-height:1.6}
+  dialog ul{padding-inline-start:20px;margin:6px 0}
+  .close{display:flex;justify-content:center;margin-top:12px}
+  .arch{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:48vh;overflow:auto;padding:2px}
+  .arch button{padding:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;line-height:1.2;min-height:48px}
+  .arch button small{display:block;font-size:.7rem;color:var(--muted)}
+  .arch button.done{background:var(--l2);color:var(--group-ink)} .arch button.done small{color:var(--group-ink)}
+  .arch button.cur{outline:2px solid var(--ink)}
+  .stats{display:flex;justify-content:space-around;text-align:center;margin:8px 0 4px}
+  .stats b{display:block;font-size:1.6rem}
+  .stats small{color:var(--muted)}
+  .dist{margin-top:12px}
+  .bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.85rem}
+  .bar span:first-child{width:72px;flex:none}
+  .bar i{display:block;height:22px;min-width:24px;background:var(--tile);border-radius:4px;font-style:normal;padding:0 6px;line-height:22px;text-align:left}
+  .bar i.hi{background:var(--l2);color:var(--group-ink)}
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div style="min-width:0">
+        <h1>رتّب</h1>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="iconbtn" id="statsBtn" aria-label="الإحصاءات" title="الإحصاءات"><svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V4M19 20v-6"/></svg></button>
+      <button class="iconbtn" id="archBtn" aria-label="الأرشيف" title="الأرشيف"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+      <button class="iconbtn" id="helpBtn" aria-label="طريقة اللعب" title="طريقة اللعب"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></button>
+    </div>
+  </header>
+  <nav id="hub"></nav>
+
+  <noscript><p class="theme">تحتاج اللعبة إلى تفعيل جافاسكربت في المتصفح.</p></noscript>
+  <p class="theme" id="theme"></p>
+  <div class="status"><span class="dots" id="dots" role="img"></span><span id="clock" aria-hidden="true"></span></div>
+  <div id="solved" aria-label="الكلمات المحلولة"></div>
+
+  <div id="play">
+    <p class="meaning" id="meaning" aria-live="polite"></p>
+    <div class="row" id="slots" role="group" aria-label="كلمتك"></div>
+    <div class="row" id="tiles" role="group" aria-label="الحروف"></div>
+    <div class="controls">
+      <button class="btn" id="clearBtn">مسح</button>
+      <button class="btn primary" id="hintBtn">تلميح</button>
+    </div>
+  </div>
+
+  <section id="end" aria-live="polite">
+    <h2 id="endTitle"></h2>
+    <p class="sub" id="endSub"></p>
+    <div class="grid" id="grid" aria-hidden="true"></div>
+    <p class="words" id="words"></p>
+    <div class="share">
+      <button class="btn primary" id="shareBtn">شارك النتيجة</button>
+      <a class="btn" id="waBtn" target="_blank" rel="noopener">واتساب</a>
+      <a class="btn" id="xBtn" target="_blank" rel="noopener">إكس</a>
+    </div>
+    <div class="next" id="next"></div>
+    <div class="more">
+      <button class="link" id="prevBtn" hidden></button>
+      <button class="link" id="endStatsBtn">إحصاءاتي</button>
+    </div>
+    <div class="also" id="also"></div>
+  </section>
+
+  <footer>
+    <div>لغز جديد كل يوم · تقدّمك محفوظ على جهازك فقط</div>
+    <div id="ver"></div>
+  </footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <h3 id="helpTitle">طريقة اللعب</h3>
+  <ul>
+    <li>خمس كلمات مبعثرة يجمعها موضوع واحد.</li>
+    <li>اضغط الحروف بالترتيب لتكوّن الكلمة، واضغط حرفًا وضعته لتعيده.</li>
+    <li>تزداد الكلمات طولًا من الأولى إلى الأخيرة.</li>
+    <li>«تلميح» يضع الحرف الصحيح التالي، ويُحسب في نتيجتك.</li>
+    <li>الوقت يبدأ مع أول حرف.</li>
+  </ul>
+  <p style="margin-bottom:4px"><b>مثال</b></p>
+  <p class="sub">الموضوع: ألوان · «ف ص ر أ» ← أصفر</p>
+  <p class="sub">لغز جديد كل يوم عند منتصف الليل.</p>
+  <div class="close"><button class="btn primary" data-close>ابدأ</button></div>
+</dialog>
+
+<dialog id="archive" aria-labelledby="archTitle">
+  <h3 id="archTitle">الأرشيف</h3>
+  <p class="sub" id="archSum" style="margin-bottom:10px"></p>
+  <div class="arch" id="archList"></div>
+  <div class="close"><button class="btn" data-close>إغلاق</button></div>
+</dialog>
+
+<dialog id="statsDlg" aria-labelledby="statsTitle">
+  <h3 id="statsTitle">إحصاءاتي</h3>
+  <div class="stats" id="stats"></div>
+  <div class="dist" id="dist"></div>
+  <p class="sub">تُحسب ألغاز اليوم فقط، لا الأرشيف.</p>
+  <div class="close"><button class="btn" data-close>إغلاق</button></div>
+</dialog>
+
+<script src="../hub.js"></script>
+<script src="data.js"></script>
+<script>
+"use strict";
+const VERSION = "1.2.0";
+const DAYS = window.RATTIB || [];
+const LAUNCH = [2026, 11, 6];               // #1 = 6 Dec 2026, same as أربعات
+const N = 5;
+const SITE = "https://shadoali.github.io/arbaat/rattib/";
+const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const $ = id => document.getElementById(id);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function dayNumber(d){ return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+const DAY0 = Math.floor(Date.UTC(...LAUNCH) / 86400000);
+const todayRaw = dayNumber(new Date()) - DAY0;
+const latest = Math.max(0, Math.min(todayRaw, DAYS.length - 1));
+const outOfPuzzles = todayRaw > DAYS.length - 1;
+function dateOf(i){ return new Date(LAUNCH[0], LAUNCH[1], LAUNCH[2] + i); }
+const fmt = (opts, cal) => { try { return new Intl.DateTimeFormat("ar-SA-u-ca-" + cal + "-nu-arab", opts); } catch { return null; } };
+const fShort = fmt({day:"numeric", month:"long"}, "gregory");
+const fHijri = fmt({day:"numeric", month:"long"}, "islamic-umalqura");
+const shortLabel = i => fShort ? fShort.format(dateOf(i)) : AR(i+1);
+
+let idx = latest;
+const qp = parseInt(new URLSearchParams(location.search).get("p"), 10);
+if (Number.isFinite(qp) && qp >= 1 && qp - 1 <= latest) idx = qp - 1;
+
+// Seeded shuffle: everyone gets the same scramble. Never equal to the word itself.
+function rng(seed){ return () => { seed = (seed*1664525 + 1013904223) % 4294967296; return seed/4294967296; }; }
+function shuffle(a, r){ for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function scramble(word, seed){
+  let s = shuffle([...word], rng(seed));
+  if (s.join("") === word) s = s.slice(1).concat(s[0]);     // a rotation differs unless all letters match
+  return s;
+}
+function sig(d){ let h = 0; for (const ch of d.t + "|" + d.w.map(x => x[0]).join("|")) h = (h*31 + ch.charCodeAt(0)) | 0; return h; }
+
+// Storage: localStorage if allowed, else memory for this visit.
+const mem = {};
+const store = {
+  get(k,d){ try{ const v = localStorage.getItem("rattib:"+k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); }catch{ return k in mem ? mem[k] : d; } },
+  set(k,v){ mem[k] = v; try{ localStorage.setItem("rattib:"+k, JSON.stringify(v)); }catch{} }
+};
+const emptyStats = () => ({played:0, streak:0, best:0, last:-99, fast:0, dist:[0,0,0,0,0]});
+function getStats(){
+  const s = Object.assign(emptyStats(), store.get("stats", {}));
+  if (!Array.isArray(s.dist) || s.dist.length !== 5) s.dist = [0,0,0,0,0];
+  if (s.last < latest - 1) s.streak = 0;
+  return s;
+}
+function getState(i){ const st = store.get("p"+i, null); return st && st.sig === sig(DAYS[i]) ? st : null; }
+
+let state, D, word, letters, placed, busy = false;
+
+function load(){
+  D = DAYS[idx];
+  state = getState(idx) || { sig:sig(D), cur:0, hints:[0,0,0,0,0], lock:0, done:false };
+  $("meta").textContent = "لغز #" + AR(idx+1) + "، " + (fShort ? fShort.format(dateOf(idx)) : "");
+  if (fHijri){ const h = document.createElement("span"); h.className = "hijri"; h.textContent = "، " + fHijri.format(dateOf(idx)); $("meta").appendChild(h); }
+  document.title = "رتّب #" + AR(idx+1) + " · لغز عربي يومي";
+  $("theme").replaceChildren("الموضوع: ", Object.assign(document.createElement("b"), {textContent: D.t}));
+  setWord();
+}
+
+function setWord(){
+  if (state.done){ render(); return; }
+  word = [...D.w[state.cur][0]];
+  letters = scramble(D.w[state.cur][0], idx*7919 + state.cur*104729 + 17);
+  placed = [];
+  for (let i = 0; i < state.lock; i++) placeLetter(word[i]);   // hint letters survive a reload
+  render();
+}
+function placeLetter(ch){
+  const t = letters.findIndex((l, j) => l === ch && !placed.includes(j));
+  if (t >= 0) placed.push(t);
+}
+
+function render(){
+  $("dots").innerHTML = Array.from({length:N}, (_,i) => `<span class="dot${i < state.cur || state.done ? " ok" : i === state.cur ? " cur" : ""}"></span>`).join("");
+  $("dots").setAttribute("aria-label", "الكلمة " + AR(Math.min(state.cur+1, N)) + " من " + AR(N));
+  const sv = $("solved"); sv.replaceChildren();
+  for (let i = 0; i < (state.done ? N : state.cur); i++){
+    const s = document.createElement("span"); s.textContent = D.w[i][0]; if (state.hints[i]) s.className = "h"; sv.appendChild(s);
+  }
+  $("play").style.display = state.done ? "none" : "";
+  $("end").style.display = state.done ? "block" : "none";
+  if (state.done){ renderEnd(); return; }
+  $("meaning").textContent = D.w[state.cur][1];
+  const slots = $("slots"); slots.replaceChildren();
+  word.forEach((_, i) => {
+    const b = document.createElement("button");
+    const t = placed[i];
+    b.className = "slot" + (t !== undefined ? " full" : "") + (i < state.lock ? " lock" : "");
+    b.textContent = t !== undefined ? letters[t] : "";
+    b.setAttribute("aria-label", t !== undefined ? "الحرف " + letters[t] + (i < state.lock ? "، ثابت" : "، اضغط لإعادته") : "خانة فارغة");
+    b.onclick = () => unplace(i);
+    slots.appendChild(b);
+  });
+  const tiles = $("tiles"); tiles.replaceChildren();
+  letters.forEach((l, j) => {
+    const b = document.createElement("button");
+    b.className = "ltr" + (placed.includes(j) ? " used" : "");
+    b.textContent = l; b.setAttribute("aria-label", "الحرف " + l);
+    if (placed.includes(j)) b.tabIndex = -1;
+    b.onclick = () => place(j);
+    tiles.appendChild(b);
+  });
+  $("clearBtn").disabled = placed.length <= state.lock;
+  clock();
+}
+
+function start(){ if (!state.started){ state.started = Date.now(); store.set("p"+idx, state); } }
+function place(j){
+  if (busy || state.done || placed.includes(j) || placed.length >= word.length) return;
+  start(); placed.push(j); render();
+  if (placed.length === word.length) check();
+}
+function unplace(i){
+  if (busy || i < state.lock || placed[i] === undefined) return;
+  placed.splice(i, 1); render();
+}
+function clearAll(){ if (busy) return; placed = placed.slice(0, state.lock); render(); }
+
+function hint(){
+  if (busy || state.done) return;
+  start();
+  let p = 0;
+  while (p < placed.length && letters[placed[p]] === word[p]) p++;
+  placed = placed.slice(0, p);
+  if (p >= word.length) return;
+  placeLetter(word[p]);
+  state.lock = p + 1;
+  state.hints[state.cur]++;
+  store.set("p"+idx, state);
+  render();
+  if (placed.length === word.length) check();
+}
+
+const wait = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
+async function check(){
+  busy = true;
+  const guess = placed.map(t => letters[t]).join("");
+  if (guess === word.join("")){
+    $("slots").classList.add("good");
+    await wait(600);
+    $("slots").classList.remove("good");
+    state.cur++; state.lock = 0;
+    if (state.cur >= N) finish();
+    else { store.set("p"+idx, state); setWord(); toast("أحسنت!", 900); }
+  } else {
+    const el = $("slots"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    if (navigator.vibrate) try { navigator.vibrate(120); } catch {}
+    toast("ليست الكلمة، اضغط حرفًا لتعيده");
+  }
+  busy = false;
+}
+
+function finish(){
+  state.done = true;
+  state.ms = state.started ? Date.now() - state.started : 0;
+  store.set("p"+idx, state);
+  if (idx === latest && !outOfPuzzles){
+    const s = getStats();
+    if (s.last !== idx){
+      s.played++;
+      s.streak = (s.last === idx-1 ? s.streak : 0) + 1; s.best = Math.max(s.best, s.streak);
+      s.dist[Math.min(4, totalHints())]++;
+      if (state.ms && (!s.fast || state.ms < s.fast)) s.fast = state.ms;
+      s.last = idx; store.set("stats", s);
+    }
+  }
+  render();
+  scrollTo({top:0, behavior:"smooth"});
+}
+
+const totalHints = () => state.hints.reduce((a,b) => a+b, 0);
+function timeText(ms){ const s = Math.round(ms/1000); return s >= 3600 ? "أكثر من ساعة" : "⁦" + AR(Math.floor(s/60) + ":" + String(s%60).padStart(2,"0")) + "⁩"; }
+function hintsText(h){ return h === 0 ? "بلا تلميحات" : h === 1 ? "بتلميح واحد" : h === 2 ? "بتلميحين" : "بـ" + AR(h) + (h <= 10 ? " تلميحات" : " تلميحًا"); }
+function clock(){
+  if (!state || state.done || !state.started){ $("clock").textContent = ""; return; }
+  $("clock").textContent = timeText(Date.now() - state.started);
+}
+function squares(){ return state.hints.map(h => h ? "🟨" : "🟩").join(""); }
+function shareText(){
+  const head = "رتّب #" + AR(idx+1) + " · " + AR(N) + "/" + AR(N) + (state.ms ? " في " + timeText(state.ms) : "") + " · " + hintsText(totalHints());
+  return head + "\n" + squares() + "\n" + SITE + (idx === latest ? "" : "?p=" + (idx+1));
+}
+
+function renderEnd(){
+  const h = totalHints();
+  $("endTitle").textContent = h === 0 ? "مثالي!" : h <= 2 ? "أحسنت!" : "رتّبتها كلها!";
+  $("endSub").textContent = "الموضوع: " + D.t + " · " + hintsText(h) + (state.ms ? " · " + timeText(state.ms) : "");
+  $("grid").textContent = squares();
+  $("words").textContent = D.w.map(w => w[0]).join("، ");
+  const t = encodeURIComponent(shareText());
+  $("waBtn").href = "https://wa.me/?text=" + t;
+  $("xBtn").href = "https://x.com/intent/post?text=" + t;
+  const prev = latestUnplayed();
+  $("prevBtn").hidden = prev < 0;
+  if (prev >= 0){ $("prevBtn").textContent = "العب لغز #" + AR(prev+1); $("prevBtn").onclick = () => go(prev); }
+  if (window.HUB){ if (idx === latest && !outOfPuzzles) HUB.finished("rattib"); HUB.also($("also"), "rattib"); }
+  tick();
+}
+function latestUnplayed(){ for (let i = latest; i >= 0; i--) if (i !== idx && !getState(i)?.done) return i; return -1; }
+
+function tick(){
+  clock();
+  if (!state || !state.done) return;
+  if (outOfPuzzles || DAYS.length - 1 <= latest){ $("next").textContent = "ألغاز جديدة قريبًا"; return; }
+  const now = new Date(), mid = new Date(now); mid.setHours(24,0,0,0);
+  const sec = Math.max(0, Math.floor((mid-now)/1000)), h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), x = sec%60;
+  $("next").textContent = "اللغز القادم بعد ⁦" + AR([h,m,x].map(n=>String(n).padStart(2,"0")).join(":")) + "⁩";
+  if (sec === 0) setTimeout(() => location.reload(), 1500);
+}
+setInterval(tick, 1000);
+
+function toast(msg, ms=1700){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("show"), ms);
+}
+async function share(){
+  const text = shareText();
+  if (navigator.share) { try { await navigator.share({text}); return; } catch(e){ if (e.name === "AbortError") return; } }
+  if (await copy(text)) toast("نُسخت النتيجة، الصقها في أي محادثة");
+}
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch {}
+  ta.remove(); if (!ok) toast("تعذّر النسخ"); return ok;
+}
+
+function go(i){
+  idx = i;
+  try { history.replaceState(null, "", i === latest ? location.pathname : "?p=" + (i+1)); } catch {}
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  load(); scrollTo({top:0});
+}
+
+function openArchive(){
+  const list = $("archList"); list.replaceChildren();
+  let solved = 0;
+  for (let i = latest; i >= 0; i--){
+    const st = getState(i), b = document.createElement("button"), sm = document.createElement("small");
+    b.textContent = "#" + AR(i+1); sm.textContent = i === latest && !outOfPuzzles ? "اليوم" : shortLabel(i); b.appendChild(sm);
+    if (st?.done){ b.className = "done"; solved++; }
+    if (i === idx) b.classList.add("cur");
+    b.setAttribute("aria-label", "لغز " + AR(i+1) + (st?.done ? "، محلول" : ""));
+    b.onclick = () => go(i);
+    list.appendChild(b);
+  }
+  $("archSum").textContent = "حللت " + AR(solved) + " من " + AR(latest+1);
+  $("archive").showModal();
+}
+
+function openStats(){
+  const s = getStats();
+  $("stats").innerHTML = [["لعبت",s.played],["السلسلة",s.streak],["الأفضل",s.best]]
+    .map(([l,v])=>`<div><b>${AR(v)}</b><small>${l}</small></div>`).join("") +
+    `<div><b>${s.fast ? timeText(s.fast) : "-"}</b><small>أسرع وقت</small></div>`;
+  const max = Math.max(1, ...s.dist), today = getState(latest), th = today?.done ? Math.min(4, today.hints.reduce((a,b)=>a+b,0)) : -1;
+  $("dist").innerHTML = "<b>الحل حسب التلميحات</b>" + s.dist.map((c,m) =>
+    `<div class="bar"><span>${["بلا تلميحات","تلميح واحد","تلميحان","٣ تلميحات","٤ أو أكثر"][m]}</span><i class="${th === m ? "hi" : ""}" style="width:${8 + 82*c/max}%">${AR(c)}</i></div>`).join("");
+  $("statsDlg").showModal();
+}
+
+$("clearBtn").onclick = clearAll;
+$("hintBtn").onclick = hint;
+$("shareBtn").onclick = share;
+$("helpBtn").onclick = () => $("help").showModal();
+$("archBtn").onclick = openArchive;
+$("statsBtn").onclick = openStats;
+$("endStatsBtn").onclick = openStats;
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+// Keyboard: type a letter to place it, Backspace to take the last one back, Escape to clear.
+addEventListener("keydown", e => {
+  if (document.querySelector("dialog[open]") || !state || state.done || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Backspace"){ e.preventDefault(); if (placed.length > state.lock) unplace(placed.length - 1); return; }
+  if (e.key === "Escape"){ clearAll(); return; }
+  if (e.key.length === 1){
+    const j = letters.findIndex((l, k) => l === e.key && !placed.includes(k));
+    if (j >= 0){ e.preventDefault(); place(j); }
+  }
+});
+$("ver").textContent = "الإصدار " + AR(VERSION);
+
+if (window.HUB) HUB.strip("rattib");
+if (!DAYS.length){ $("theme").textContent = "تعذّر تحميل الألغاز، أعد تحميل الصفحة"; $("play").style.display = "none"; }
+else {
+  load();
+  if (!store.get("seenHelp", false)) { $("help").showModal(); store.set("seenHelp", true); }
+}
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js").catch(() => {});
+</script>
+</body>
+</html>
