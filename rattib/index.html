@@ -10,7 +10,10 @@
 <meta property="og:title" content="رتّب · لغز عربي يومي">
 <meta property="og:description" content="خمس كلمات مبعثرة وموضوع واحد. كم ثانية تحتاج؟">
 <meta property="og:url" content="https://shadoali.github.io/arbaat/rattib/">
-<meta property="og:image" content="https://shadoali.github.io/arbaat/og.png">
+<meta property="og:image" content="https://shadoali.github.io/arbaat/og-rattib.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://shadoali.github.io/arbaat/og-rattib.png">
 <meta property="og:locale" content="ar_AR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
@@ -18,6 +21,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="رتّب">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Game","name":"رتّب","url":"https://shadoali.github.io/arbaat/rattib/","description":"لغز يومي: خمس كلمات مبعثرة يجمعها موضوع واحد.","inLanguage":"ar","image":"https://shadoali.github.io/arbaat/og-rattib.png","isAccessibleForFree":true,"genre":"لغز كلمات يومي","isPartOf":{"@type":"WebSite","name":"ألعاب اليوم","url":"https://shadoali.github.io/arbaat/"}}</script>
 <link rel="manifest" href="../manifest.json">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icon-192.png">
@@ -62,6 +66,7 @@
   #solved{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px}
   #solved span{background:var(--l2);color:var(--group-ink);border-radius:999px;padding:4px 12px;font-weight:700;animation:pop .3s}
   #solved span.h{background:var(--l1)}
+  #solved span{cursor:help}
   .meaning{text-align:center;margin:6px 0 14px;font-size:1.05rem;min-height:1.6em}
   .row{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
   .slot,.ltr{width:min(10vw,52px);height:min(12vw,52px);min-width:32px;min-height:44px;border-radius:8px;font-weight:800;
@@ -69,7 +74,16 @@
   .slot{border:2px dashed var(--line);background:transparent;cursor:pointer}
   .slot.full{border-style:solid;border-color:var(--ink);background:var(--card)}
   .slot.lock{background:var(--l1);color:var(--group-ink);border-color:var(--l1);cursor:default}
-  #slots.good .slot{background:var(--l2);border-color:var(--l2);color:var(--group-ink)}
+  #slots.good .slot{background:var(--l2);border-color:var(--l2);color:var(--group-ink);animation:hop .45s both}
+  #slots.good .slot:nth-child(2){animation-delay:.05s}#slots.good .slot:nth-child(3){animation-delay:.1s}
+  #slots.good .slot:nth-child(4){animation-delay:.15s}#slots.good .slot:nth-child(5){animation-delay:.2s}
+  #slots.good .slot:nth-child(6){animation-delay:.25s}#slots.good .slot:nth-child(7){animation-delay:.3s}#slots.good .slot:nth-child(8){animation-delay:.35s}
+  @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px) scale(1.06)}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .wl{list-style:none;padding:0;margin:12px 0 4px;text-align:start;display:flex;flex-direction:column;gap:4px}
+  .wl li{display:flex;gap:8px;align-items:baseline;font-size:.95rem;line-height:1.5}
+  .wl b{flex:none;min-width:4.5em}.wl span{color:var(--muted)}
+  #hintBtn .n{font-size:.8rem;opacity:.8}
   #slots.shake{animation:shake .4s}
   .ltr{border:none;background:var(--tile);cursor:pointer;transition:transform .12s}
   .ltr:active{transform:scale(.94)}
@@ -86,6 +100,7 @@
   #toast.show{opacity:1}
   #end{display:none;text-align:center;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 12px}
   #end h2{margin:4px 0 2px;font-size:1.4rem}
+  #endTitle:focus{outline:none}
   .sub{color:var(--muted);font-size:.9rem;margin:0}
   .grid{font-size:1.4rem;line-height:1.15;margin:12px 0;direction:ltr}
   .words{margin:10px 0 0;line-height:1.8}
@@ -145,15 +160,16 @@
     <div class="row" id="tiles" role="group" aria-label="الحروف"></div>
     <div class="controls">
       <button class="btn" id="clearBtn">مسح</button>
+      <button class="btn" id="mixBtn" aria-label="اخلط الحروف">خلط</button>
       <button class="btn primary" id="hintBtn">تلميح</button>
     </div>
   </div>
 
   <section id="end" aria-live="polite">
-    <h2 id="endTitle"></h2>
+    <h2 id="endTitle" tabindex="-1"></h2>
     <p class="sub" id="endSub"></p>
     <div class="grid" id="grid" aria-hidden="true"></div>
-    <p class="words" id="words"></p>
+    <ul class="wl" id="words" aria-label="كلمات اليوم ومعانيها"></ul>
     <div class="share">
       <button class="btn primary" id="shareBtn">شارك النتيجة</button>
       <a class="btn" id="waBtn" target="_blank" rel="noopener">واتساب</a>
@@ -173,6 +189,7 @@
   </footer>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+<p class="sr" id="say" aria-live="polite"></p>
 
 <dialog id="help" aria-labelledby="helpTitle">
   <h3 id="helpTitle">طريقة اللعب</h3>
@@ -180,7 +197,9 @@
     <li>خمس كلمات مبعثرة يجمعها موضوع واحد.</li>
     <li>اضغط الحروف بالترتيب لتكوّن الكلمة، واضغط حرفًا وضعته لتعيده.</li>
     <li>تزداد الكلمات طولًا من الأولى إلى الأخيرة.</li>
-    <li>«تلميح» يضع الحرف الصحيح التالي، ويُحسب في نتيجتك.</li>
+    <li>«تلميح» يضع الحرف الصحيح التالي. كلمة استعملت فيها تلميحًا تظهر 🟨 بدل 🟩.</li>
+    <li>«خلط» يعيد ترتيب الحروف مجانًا.</li>
+    <li>على الحاسوب: اكتب الحروف، و Backspace للتراجع.</li>
     <li>الوقت يبدأ مع أول حرف.</li>
   </ul>
   <p style="margin-bottom:4px"><b>مثال</b></p>
@@ -208,7 +227,7 @@
 <script src="data.js"></script>
 <script>
 "use strict";
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const DAYS = window.RATTIB || [];
 const LAUNCH = [2026, 11, 6];               // #1 = 6 Dec 2026, same as أربعات
 const N = 5;
@@ -255,7 +274,14 @@ function getStats(){
   if (s.last < latest - 1) s.streak = 0;
   return s;
 }
-function getState(i){ const st = store.get("p"+i, null); return st && st.sig === sig(DAYS[i]) ? st : null; }
+// A finished day stays finished even if a word was fixed later; an unfinished one restarts.
+function getState(i){
+  const st = store.get("p"+i, null);
+  if (!st) return null;
+  if (st.sig === sig(DAYS[i])) return st;
+  if (st.done && Array.isArray(st.hints)){ st.sig = sig(DAYS[i]); store.set("p"+i, st); return st; }
+  return null;
+}
 
 let state, D, word, letters, placed, busy = false;
 
@@ -287,7 +313,8 @@ function render(){
   $("dots").setAttribute("aria-label", "الكلمة " + AR(Math.min(state.cur+1, N)) + " من " + AR(N));
   const sv = $("solved"); sv.replaceChildren();
   for (let i = 0; i < (state.done ? N : state.cur); i++){
-    const s = document.createElement("span"); s.textContent = D.w[i][0]; if (state.hints[i]) s.className = "h"; sv.appendChild(s);
+    const s = document.createElement("span"); s.textContent = D.w[i][0]; if (state.hints[i]) s.className = "h";
+    s.title = D.w[i][1]; s.setAttribute("aria-label", D.w[i][0] + ": " + D.w[i][1]); sv.appendChild(s);
   }
   $("play").style.display = state.done ? "none" : "";
   $("end").style.display = state.done ? "block" : "none";
@@ -313,6 +340,11 @@ function render(){
     tiles.appendChild(b);
   });
   $("clearBtn").disabled = placed.length <= state.lock;
+  $("mixBtn").disabled = letters.length - placed.length < 2;
+  const used = totalHints();
+  $("hintBtn").replaceChildren("تلميح ");
+  if (used){ const n = document.createElement("span"); n.className = "n"; n.textContent = "· " + AR(used); $("hintBtn").appendChild(n); }
+  $("hintBtn").setAttribute("aria-label", "تلميح، يضع الحرف التالي" + (used ? "، استعملت " + AR(used) : ""));
   clock();
 }
 
@@ -327,6 +359,20 @@ function unplace(i){
   placed.splice(i, 1); render();
 }
 function clearAll(){ if (busy) return; placed = placed.slice(0, state.lock); render(); }
+// "خلط": reorder the loose tiles only (placed tiles keep their index), free of charge.
+function mix(){
+  if (busy || state.done) return;
+  const free = letters.map((_, j) => j).filter(j => !placed.includes(j));
+  if (free.length < 2) return;
+  const before = free.map(j => letters[j]).join("");
+  for (let t = 0; t < 6; t++){
+    const vals = shuffle(free.map(j => letters[j]), Math.random);
+    if (vals.join("") !== before || t === 5){ free.forEach((j, k) => letters[j] = vals[k]); break; }
+  }
+  render();
+}
+const say = t => { $("say").textContent = ""; setTimeout(() => $("say").textContent = t, 50); };
+const buzz = p => { if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) try { navigator.vibrate(p); } catch {} };
 
 function hint(){
   if (busy || state.done) return;
@@ -340,6 +386,7 @@ function hint(){
   state.hints[state.cur]++;
   store.set("p"+idx, state);
   render();
+  say("الحرف " + AR(p+1) + ": " + word[p]);
   if (placed.length === word.length) check();
 }
 
@@ -349,14 +396,21 @@ async function check(){
   const guess = placed.map(t => letters[t]).join("");
   if (guess === word.join("")){
     $("slots").classList.add("good");
-    await wait(600);
+    buzz([15, 40, 15]);
+    const wasTiles = document.activeElement && document.activeElement.closest && document.activeElement.closest("#play");
+    await wait(reduceMotion ? 0 : 750);
     $("slots").classList.remove("good");
+    const solved = D.w[state.cur][0];
     state.cur++; state.lock = 0;
     if (state.cur >= N) finish();
-    else { store.set("p"+idx, state); setWord(); toast("أحسنت!", 900); }
+    else {
+      store.set("p"+idx, state); setWord(); toast("أحسنت! «" + solved + "»", 1100);
+      say("أحسنت، " + solved + ". الكلمة " + AR(state.cur+1) + ": " + D.w[state.cur][1]);
+      if (wasTiles){ const f = document.querySelector("#tiles .ltr:not(.used)"); if (f) f.focus(); }
+    }
   } else {
     const el = $("slots"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
-    if (navigator.vibrate) try { navigator.vibrate(120); } catch {}
+    buzz(120);
     toast("ليست الكلمة، اضغط حرفًا لتعيده");
   }
   busy = false;
@@ -373,11 +427,13 @@ function finish(){
       s.streak = (s.last === idx-1 ? s.streak : 0) + 1; s.best = Math.max(s.best, s.streak);
       s.dist[Math.min(4, totalHints())]++;
       if (state.ms && (!s.fast || state.ms < s.fast)) s.fast = state.ms;
+      if (state.ms){ s.sumMs = (s.sumMs || 0) + state.ms; s.timed = (s.timed || 0) + 1; }
       s.last = idx; store.set("stats", s);
     }
   }
   render();
   scrollTo({top:0, behavior:"smooth"});
+  $("endTitle").focus({preventScroll:true});
 }
 
 const totalHints = () => state.hints.reduce((a,b) => a+b, 0);
@@ -398,14 +454,17 @@ function renderEnd(){
   $("endTitle").textContent = h === 0 ? "مثالي!" : h <= 2 ? "أحسنت!" : "رتّبتها كلها!";
   $("endSub").textContent = "الموضوع: " + D.t + " · " + hintsText(h) + (state.ms ? " · " + timeText(state.ms) : "");
   $("grid").textContent = squares();
-  $("words").textContent = D.w.map(w => w[0]).join("، ");
+  $("words").replaceChildren(...D.w.map((w, i) => {
+    const li = document.createElement("li"), b = document.createElement("b"), sp = document.createElement("span");
+    b.textContent = (state.hints[i] ? "🟨 " : "🟩 ") + w[0]; sp.textContent = w[1]; li.append(b, sp); return li;
+  }));
   const t = encodeURIComponent(shareText());
   $("waBtn").href = "https://wa.me/?text=" + t;
   $("xBtn").href = "https://x.com/intent/post?text=" + t;
   const prev = latestUnplayed();
   $("prevBtn").hidden = prev < 0;
   if (prev >= 0){ $("prevBtn").textContent = "العب لغز #" + AR(prev+1); $("prevBtn").onclick = () => go(prev); }
-  if (window.HUB){ if (idx === latest && !outOfPuzzles) HUB.finished("rattib"); HUB.also($("also"), "rattib"); }
+  if (window.HUB){ if (idx === latest && !outOfPuzzles) HUB.finished("rattib", state); HUB.also($("also"), "rattib"); }
   tick();
 }
 function latestUnplayed(){ for (let i = latest; i >= 0; i--) if (i !== idx && !getState(i)?.done) return i; return -1; }
@@ -450,7 +509,7 @@ function openArchive(){
   let solved = 0;
   for (let i = latest; i >= 0; i--){
     const st = getState(i), b = document.createElement("button"), sm = document.createElement("small");
-    b.textContent = "#" + AR(i+1); sm.textContent = i === latest && !outOfPuzzles ? "اليوم" : shortLabel(i); b.appendChild(sm);
+    b.textContent = "#" + AR(i+1); sm.textContent = st?.done && st.ms ? timeText(st.ms) : i === latest && !outOfPuzzles ? "اليوم" : shortLabel(i); b.appendChild(sm);
     if (st?.done){ b.className = "done"; solved++; }
     if (i === idx) b.classList.add("cur");
     b.setAttribute("aria-label", "لغز " + AR(i+1) + (st?.done ? "، محلول" : ""));
@@ -467,13 +526,15 @@ function openStats(){
     .map(([l,v])=>`<div><b>${AR(v)}</b><small>${l}</small></div>`).join("") +
     `<div><b>${s.fast ? timeText(s.fast) : "-"}</b><small>أسرع وقت</small></div>`;
   const max = Math.max(1, ...s.dist), today = getState(latest), th = today?.done ? Math.min(4, today.hints.reduce((a,b)=>a+b,0)) : -1;
-  $("dist").innerHTML = "<b>الحل حسب التلميحات</b>" + s.dist.map((c,m) =>
+  $("dist").innerHTML = (s.timed ? `<p class="sub" style="text-align:center;margin-bottom:8px">متوسط وقتك ${timeText(s.sumMs / s.timed)}</p>` : "") +
+    "<b>الحل حسب التلميحات</b>" + s.dist.map((c,m) =>
     `<div class="bar"><span>${["بلا تلميحات","تلميح واحد","تلميحان","٣ تلميحات","٤ أو أكثر"][m]}</span><i class="${th === m ? "hi" : ""}" style="width:${8 + 82*c/max}%">${AR(c)}</i></div>`).join("");
   $("statsDlg").showModal();
 }
 
 $("clearBtn").onclick = clearAll;
 $("hintBtn").onclick = hint;
+$("mixBtn").onclick = mix;
 $("shareBtn").onclick = share;
 $("helpBtn").onclick = () => $("help").showModal();
 $("archBtn").onclick = openArchive;
@@ -481,13 +542,17 @@ $("statsBtn").onclick = openStats;
 $("endStatsBtn").onclick = openStats;
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+const fold = c => ({"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ة":"ه","ى":"ي","ئ":"ي","ؤ":"و","ی":"ي","ک":"ك"})[c] || c;
 // Keyboard: type a letter to place it, Backspace to take the last one back, Escape to clear.
 addEventListener("keydown", e => {
   if (document.querySelector("dialog[open]") || !state || state.done || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Backspace"){ e.preventDefault(); if (placed.length > state.lock) unplace(placed.length - 1); return; }
   if (e.key === "Escape"){ clearAll(); return; }
   if (e.key.length === 1){
-    const j = letters.findIndex((l, k) => l === e.key && !placed.includes(k));
+    if (e.target && e.target.tagName === "BUTTON" && (e.key === " " )) return;   // Space still presses a focused button
+    const free = k => !placed.includes(k);
+    let j = letters.findIndex((l, k) => l === e.key && free(k));
+    if (j < 0) j = letters.findIndex((l, k) => fold(l) === fold(e.key) && free(k));   // ا finds أ, ه finds ة…
     if (j >= 0){ e.preventDefault(); place(j); }
   }
 });
