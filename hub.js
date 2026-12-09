@@ -45,9 +45,11 @@
     if (k === "rattib"){ const h = Array.isArray(st.hints) ? st.hints.reduce((a, b) => a + b, 0) : 0; return "٥/٥" + (h ? " 🟨" : ""); }
     return "✓";
   }
+  // Solve time as m:ss (kept left-to-right inside Arabic text).
+  function time(st){ if (!st || !st.ms || (st.won === false)) return ""; const s = Math.round(st.ms / 1000); return s >= 3600 ? "" : " \u2066" + AR(Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")) + "\u2069"; }
   function shareText(){
     const d = today();
-    return "ألعاب اليوم #" + AR(d + 1) + "\n" + GAMES.map(g => g.name + " " + result(g.k, read(g.k, d))).join(" · ") + "\n" + SITE;
+    return "ألعاب اليوم #" + AR(d + 1) + "\n" + GAMES.map(g => g.name + " " + result(g.k, read(g.k, d)) + time(read(g.k, d))).join(" · ") + "\n" + SITE;
   }
   async function shareAll(){
     const text = shareText();

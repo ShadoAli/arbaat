@@ -387,7 +387,7 @@ function gridText(){ return state.guesses.map(g => g.map(w => SQ[groupOf(w)]).jo
 function timeText(ms){ const s = Math.round(ms/1000); return s >= 3600 ? "أكثر من ساعة" : "\u2066" + AR(Math.floor(s/60) + ":" + String(s%60).padStart(2,"0")) + "\u2069"; }
 function mistakesText(m){ return m === 0 ? "بلا أخطاء" : m === 1 ? "بخطأ واحد" : m === 2 ? "بخطأين" : "بـ" + AR(m) + " أخطاء"; }
 function shareText(){
-  const head = "أربعات #" + AR(idx+1) + " · " + (state.won ? "حللتها " + mistakesText(state.mistakes) : "لم أحلّها");
+  const head = "أربعات #" + AR(idx+1) + " · " + (state.won ? "حللتها " + mistakesText(state.mistakes) + (state.ms ? " في " + timeText(state.ms) : "") : "لم أحلّها");
   return head + "\n" + gridText() + "\n" + SITE + (idx === latest ? "" : "?p=" + (idx+1));
 }
 
