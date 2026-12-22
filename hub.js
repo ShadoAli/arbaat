@@ -20,7 +20,7 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function read(k, day){
-    if (day === today() && live[k]) return live[k];
+    if (live[k] && live[k].day === day) return live[k].st;
     try { const v = JSON.parse(localStorage.getItem(k + ":p" + day)); return v && v.done ? v : null; } catch { return null; }
   }
   const done = k => !!read(k, today());
@@ -70,13 +70,13 @@
     "color:var(--ink);text-decoration:none;white-space:nowrap;font-weight:700;flex:none}" +
     ".hub a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}" +
     ".hub b{color:#3f8f3a;font-weight:800}.hub a[aria-current] b{color:inherit}" +
-    ".hub .new{font-size:.68rem;font-weight:800;background:#e2564b;color:#fff;border-radius:999px;padding:1px 6px;line-height:1.4}" +
+    ".hub .new{font-size:.68rem;font-weight:800;background:#c23a2f;color:#fff;border-radius:999px;padding:1px 6px;line-height:1.4}" +
     ".hub .fire{color:var(--ink);font-weight:800;white-space:nowrap;flex:none}" +
     "@media (max-width:360px){.hub>span.lbl{display:none}}" +
     ".also{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px}.also a{font-weight:700}";
   document.head.appendChild(css);
 
-  let current = null;
+  let current = null, below = null;           // the game on this page, and where its "العب أيضًا" goes
   function strip(cur){
     current = cur || current;
     if (current) markSeen(current);
@@ -109,6 +109,7 @@
   // plus "شارك ألعاب اليوم" once two or more games are finished today.
   function also(el, cur){
     if (!el) return;
+    below = [el, cur];
     el.replaceChildren();
     const i = GAMES.findIndex(g => g.k === cur);
     let link = null;
@@ -118,7 +119,7 @@
       link = document.createElement("a");
       link.className = "btn"; link.href = ROOT + g.path;
       link.append("العب أيضًا: " + g.name);
-      if (isNew(g)){ const n = document.createElement("span"); n.className = "new"; n.textContent = "جديد"; n.style.cssText = "font-size:.7rem;background:#e2564b;color:#fff;border-radius:999px;padding:1px 6px"; link.appendChild(n); }
+      if (isNew(g)){ const n = document.createElement("span"); n.className = "new"; n.textContent = "جديد"; n.style.cssText = "font-size:.7rem;background:#c23a2f;color:#fff;border-radius:999px;padding:1px 6px"; link.appendChild(n); }
     }
     if (link) el.appendChild(link);
     else { const p = document.createElement("p"); p.className = "sub"; p.textContent = "أنهيت ألعاب اليوم كلها"; el.appendChild(p); }
@@ -128,9 +129,27 @@
     }
   }
 
+  // A page left open past midnight loads the new day: at once when its puzzle is finished; a puzzle still being played
+  // is left alone unless the player was away for an hour (it is saved, and stays in the archive).
+  const opened = today(); let away = 0, late = 0;             // late = finished after midnight: the result stays an hour
+  function newDay(){
+    if (document.hidden || today() === opened) return;
+    let playing = false; try { playing = !!state && !state.done; } catch {}          // the game's own variable
+    if (late && Date.now() - late < 36e5) return;
+    if (!playing || (away && Date.now() - away > 36e5)) location.reload();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else { newDay(); away = 0; } });
+  // Back to this page, or another tab finished a game: the ticks and links are drawn again.
+  const again = () => { if (current) strip(); if (below) also(...below); };
+  addEventListener("pageshow", e => { if (e.persisted) again(); newDay(); });
+  addEventListener("storage", e => { if (/:p\d+$/.test(e.key || "")) again(); });
+  setInterval(newDay, 30000);                 // a laptop that slept with the page on screen
+
   window.HUB = {
     strip, also, shareText, streak,
-    // Call when a game finishes today's puzzle (keeps the tick even if storage is blocked).
-    finished(k, st){ live[k] = Object.assign({done:true}, st || {}); strip(k); }
+    // Call when a game finishes the puzzle of the day it was opened on (keeps the tick even if storage is blocked).
+    finished(k, st, day = today()){
+      live[k] = {day, st: Object.assign({done:true}, st || {})}; if (day !== today()) late ||= Date.now(); strip(k);
+    }
   };
 })();

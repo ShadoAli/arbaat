@@ -1,5 +1,5 @@
 // Offline support. Pages and puzzles: network first (new puzzles arrive), cache as fallback.
-const CACHE = "arbaat-1.3.0";
+const CACHE = "arbaat-1.4.0";
 const FILES = ["./", "index.html", "puzzles.js", "hub.js", "manifest.json", "icon.svg", "icon-192.png", "icon-512.png",
                "talmih/", "talmih/index.html", "talmih/data.js", "rattib/", "rattib/index.html", "rattib/data.js", "404.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });

@@ -55,8 +55,8 @@
   .iconbtn{width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:50%;cursor:pointer;padding:0}
   .iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .hint{text-align:center;margin:14px 0 10px;font-size:1rem}
-  #board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .tile{min-height:64px;aspect-ratio:1/0.78;background:var(--tile);border:none;border-radius:8px;font-weight:700;
+  #board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .tile{width:100%;min-width:0;min-height:64px;aspect-ratio:1/0.78;background:var(--tile);border:none;border-radius:8px;font-weight:700;
         font-size:clamp(.95rem,4.8vw,1.3rem);cursor:pointer;padding:2px;user-select:none;-webkit-user-select:none;
         transition:transform .12s, background .12s;overflow-wrap:anywhere;line-height:1.15}
   .tile.long{font-size:clamp(.8rem,3.9vw,1.1rem)}
@@ -176,6 +176,7 @@
   </footer>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+<p id="say" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
 
 <dialog id="help" aria-labelledby="helpTitle">
   <h3 id="helpTitle">طريقة اللعب</h3>
@@ -213,7 +214,7 @@
 <script src="puzzles.js"></script>
 <script>
 "use strict";
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 const PUZZLES = window.PUZZLES || [];
 const LAUNCH = [2026, 11, 6];               // puzzle #1 = 6 Dec 2026 (local day)
 const SQ = ["🟨","🟩","🟦","🟪"];
@@ -259,7 +260,9 @@ function getStats(){
 }
 function getPuzzleState(i){
   const st = store.get("p"+i, null);
-  return st && st.sig === sig(PUZZLES[i]) ? st : null;   // puzzle text changed: start fresh
+  if (!st || st.sig === sig(PUZZLES[i])) return st;
+  if (st.done){ st.sig = sig(PUZZLES[i]); store.set("p"+i, st); return st; }   // finished before a word was corrected: still finished
+  return null;                                           // half played and its words changed: start fresh
 }
 
 let state, words, selected, busy = false;
@@ -274,9 +277,20 @@ function load(){
   if (fHijri){ const h = document.createElement("span"); h.className = "hijri"; h.textContent = "، " + fHijri.format(dateOf(idx)); $("meta").appendChild(h); }
   document.title = "أربعات #" + AR(idx+1) + " · لغز عربي يومي";
   render();
+  if (!state.done && state.mistakes >= MAX_MISTAKES){ busy = true; finish(false).then(() => { busy = false; }); }   // closed while the groups were being shown
 }
 
-function groupOf(w){ return PUZZLES[idx].findIndex(g => g[1].includes(w)); }
+// Words 1.3.0 had and 1.4.0 changed, with their group: a result from before keeps its colours.
+const WAS = {3:{"نظارة":3}, 6:{"فنجال":2}, 9:{"زهرة":2}, 12:{"طابعة":1,"كرة":3}, 15:{"وادي":2}, 16:{"مهر":2}, 27:{"بوصلة":2}, 28:{"درع":1}, 31:{"تاريخ":0,"قافية":3}, 37:{"شبشب":0}, 39:{"حوش":0}, 41:{"صاري":1}, 48:{"زكام":0}, 51:{"عاصي":1,"مها":2}, 52:{"مندي":1}, 53:{"يحيى":2}, 58:{"كهل":2}, 63:{"طلاء":0}, 67:{"يثرب":3}, 69:{"روم":3}};
+function groupOf(w){ const g = PUZZLES[idx].findIndex(g => g[1].includes(w)); return g < 0 ? WAS[idx]?.[w] ?? -1 : g; }
+
+// Finished in another tab: show that result, never write over it.
+function stale(){
+  if (state.done || !getPuzzleState(idx)?.done) return false;
+  load(); return true;
+}
+addEventListener("storage", e => { if (e.key === "arbaat:p" + idx && !busy) stale(); });
+
 
 function groupEl(g){
   const P = PUZZLES[idx], d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("span");
@@ -285,8 +299,10 @@ function groupEl(g){
   d.append(b, s); return d;
 }
 
+// Someone using the keyboard keeps their place when the tiles are drawn again.
+const byKeys = el => { try { return !!el && el.matches(":focus-visible"); } catch { return false; } };
 function render(){
-  const board = $("board");
+  const board = $("board"), at = document.activeElement, was = board.contains(at) && byKeys(at) ? at.textContent : null;
   board.replaceChildren();
   for (const g of state.revealOrder || state.solved) board.appendChild(groupEl(g));
   if (!state.done){
@@ -299,6 +315,7 @@ function render(){
       b.onclick = () => toggle(w);
       board.appendChild(b);
     }
+    if (was !== null){ const t = [...board.querySelectorAll(".tile")]; (t.find(b => b.textContent === was) || t[0])?.focus(); }
   }
   const left = MAX_MISTAKES - state.mistakes;
   $("dots").innerHTML = Array.from({length:MAX_MISTAKES},(_,i)=>`<span class="dot${i >= left ? " used":""}"></span>`).join("");
@@ -312,7 +329,7 @@ function render(){
 }
 
 function toggle(w){
-  if (busy || state.done) return;
+  if (busy || state.done || stale()) return;
   if (!state.started){ state.started = Date.now(); store.set("p"+idx, state); }
   if (selected.has(w)) selected.delete(w);
   else if (selected.size < 4) selected.add(w);
@@ -328,9 +345,10 @@ const wait = ms => new Promise(r => setTimeout(r, reduceMotion ? 0 : ms));
 const tilesSelected = () => [...document.querySelectorAll('.tile[aria-pressed="true"]')];
 
 async function submit(){
-  if (selected.size !== 4 || busy || state.done) return;
+  if (selected.size !== 4 || busy || state.done || stale()) return;
   const pick = [...selected], key = pick.slice().sort().join("|");
   if (state.guesses.some(g => g.slice().sort().join("|") === key)) { toast("جرّبت هذه من قبل"); return; }
+  const keys = byKeys($("submitBtn"));
   busy = true; $("submitBtn").disabled = true;
   state.guesses.push(pick);
   const gs = pick.map(groupOf), counts = {};
@@ -342,6 +360,7 @@ async function submit(){
     state.solved.push(gs[0]);
     words = words.filter(w => !selected.has(w));
     selected.clear();
+    $("say").textContent = "مجموعة صحيحة: " + PUZZLES[idx][gs[0]][0];
     store.set("p"+idx, state);
     if (state.solved.length === 4) await finish(true); else render();
   } else {
@@ -354,6 +373,7 @@ async function submit(){
     if (state.mistakes >= MAX_MISTAKES) await finish(false); else render();
   }
   busy = false; render();
+  if (keys && !state.done) document.querySelector("#board .tile")?.focus();
 }
 
 async function finish(won){
@@ -368,12 +388,12 @@ async function finish(won){
       render(); await wait(450);
     }
   }
-  state.done = true;
+  state.done = true; state.grid = state.guesses.map(g => g.map(groupOf));       // kept, so a later word fix never changes it
   if (state.started) state.ms = Date.now() - state.started;
   store.set("p"+idx, state);
   if (idx === latest && !outOfPuzzles){        // stats count today's puzzle only, once
     const s = getStats();
-    if (s.last !== idx){
+    if (s.last < idx){
       s.played++;
       if (won){ s.won++; s.streak = (s.last === idx-1 ? s.streak : 0) + 1; s.best = Math.max(s.best, s.streak); s.dist[state.mistakes]++; }
       else s.streak = 0;
@@ -383,12 +403,12 @@ async function finish(won){
   render();
 }
 
-function gridText(){ return state.guesses.map(g => g.map(w => SQ[groupOf(w)]).join("")).join("\n"); }
+function gridText(){ return (state.grid || state.guesses.map(g => g.map(groupOf))).map(g => g.map(n => SQ[n] || "⬛").join("")).join("\n"); }
 function timeText(ms){ const s = Math.round(ms/1000); return s >= 3600 ? "أكثر من ساعة" : "\u2066" + AR(Math.floor(s/60) + ":" + String(s%60).padStart(2,"0")) + "\u2069"; }
 function mistakesText(m){ return m === 0 ? "بلا أخطاء" : m === 1 ? "بخطأ واحد" : m === 2 ? "بخطأين" : "بـ" + AR(m) + " أخطاء"; }
 function shareText(){
   const head = "أربعات #" + AR(idx+1) + " · " + (state.won ? "حللتها " + mistakesText(state.mistakes) + (state.ms ? " في " + timeText(state.ms) : "") : "لم أحلّها");
-  return head + "\n" + gridText() + "\n" + SITE + (idx === latest ? "" : "?p=" + (idx+1));
+  return head + "\n" + gridText() + "\n" + SITE + (idx === dayNumber(new Date()) - DAY0 ? "" : "?p=" + (idx+1));
 }
 
 function renderEnd(){
@@ -401,7 +421,7 @@ function renderEnd(){
   const prev = latestUnplayed();
   $("prevBtn").hidden = prev < 0;
   if (prev >= 0){ $("prevBtn").textContent = "العب لغز #" + AR(prev+1); $("prevBtn").onclick = () => go(prev); }
-  if (window.HUB){ if (idx === latest && !outOfPuzzles) HUB.finished("arbaat", state); HUB.also($("also"), "arbaat"); }
+  if (window.HUB){ if (idx === latest && !outOfPuzzles) HUB.finished("arbaat", state, idx); HUB.also($("also"), "arbaat"); }
   tick();
 }
 function latestUnplayed(){ for (let i = latest; i >= 0; i--) if (i !== idx && !getPuzzleState(i)?.done) return i; return -1; }
@@ -409,6 +429,10 @@ function latestUnplayed(){ for (let i = latest; i >= 0; i--) if (i !== idx && !g
 function tick(){
   if (!state || !state.done) return;
   if (outOfPuzzles || PUZZLES.length - 1 <= latest){ $("next").textContent = "ألغاز جديدة قريبًا"; return; }
+  if (dayNumber(new Date()) - DAY0 > latest && !outOfPuzzles){          // finished after midnight: the new day is one tap away
+    if (!$("next").firstElementChild) $("next").replaceChildren(Object.assign(document.createElement("a"), {href: location.pathname, textContent: "العب لغز اليوم"}));
+    return;
+  }
   const now = new Date(), mid = new Date(now); mid.setHours(24,0,0,0);
   const sec = Math.max(0, Math.floor((mid-now)/1000)), h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), x = sec%60;
   $("next").textContent = "اللغز القادم بعد \u2066" + AR([h,m,x].map(n=>String(n).padStart(2,"0")).join(":")) + "\u2069";
@@ -430,6 +454,7 @@ async function copy(text){
 }
 
 function go(i){
+  if (busy) return;
   idx = i;
   try { history.replaceState(null, "", i === latest ? location.pathname : "?p=" + (i+1)); } catch {}
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
@@ -437,6 +462,7 @@ function go(i){
 }
 
 function openArchive(){
+  if (busy) return;
   const list = $("archList"); list.replaceChildren();
   let solved = 0;
   for (let i = latest; i >= 0; i--){
