@@ -31,7 +31,7 @@
   // Days in a row (ending today, or yesterday if nothing is finished yet today) with at least one game finished.
   function streak(){
     let d = today(), n = 0;
-    const any = day => GAMES.some(g => read(g.k, day));
+    const any = day => GAMES.some(g => { const st = read(g.k, day); return st && !st.late; });          // late: an old day played from the archive
     if (!any(d)) d--;
     while (d >= 0 && any(d)){ n++; d--; }
     return n;
@@ -97,16 +97,17 @@
     const s = streak();
     if (s >= 2){
       const f = document.createElement("span"); f.className = "fire"; f.textContent = "🔥 " + AR(s);
-      f.title = "أيام متتالية لعبت فيها"; f.setAttribute("aria-label", AR(s) + " أيام متتالية لعبت فيها"); f.setAttribute("role", "img");
+      f.title = "أيام متتالية لعبت فيها"; f.setAttribute("aria-label", (s === 2 ? "يومان متتاليان" : AR(s) + (s % 100 >= 3 && s % 100 <= 10 ? " أيام متتالية" : s % 100 > 10 ? " يومًا متتاليًا" : " يوم متتالٍ")) + " لعبت فيها"); f.setAttribute("role", "img");
       nav.appendChild(f);
     }
     const on = nav.querySelector("[aria-current]");
     nav.classList.toggle("ovf", nav.scrollWidth > nav.clientWidth + 1);
-    if (on && nav.scrollWidth > nav.clientWidth) try { on.scrollIntoView({block:"nearest", inline:"nearest", behavior: reduceMotion ? "auto" : "smooth"}); } catch {}
+    if (on && nav.scrollWidth > nav.clientWidth) try { const r = on.getBoundingClientRect(), n = nav.getBoundingClientRect(); nav.scrollBy({left: r.left < n.left ? r.left - n.left : r.right > n.right ? r.right - n.right : 0, behavior: reduceMotion ? "auto" : "smooth"}); } catch {}
   }
 
   // "العب أيضًا" link to the next game not finished today (in hub order, after this one),
   // plus "شارك ألعاب اليوم" once two or more games are finished today.
+  const MAIL = "mintapps26@gmail.com";
   function also(el, cur){
     if (!el) return;
     below = [el, cur];
@@ -127,16 +128,24 @@
       const b = document.createElement("button"); b.type = "button"; b.className = "link"; b.textContent = "شارك نتائج ألعاب اليوم";
       b.onclick = shareAll; el.appendChild(b);
     }
+    // Someone who disagrees with a grouping or a clue had no way to say so. The mail names the puzzle.
+    const m = document.createElement("a"), n = document.createElement("div"); m.className = "link"; m.textContent = "خطأ في اللغز؟ راسلنا"; m.style.cssText = "display:inline-block;font-weight:400;margin-top:4px";
+    let no = ""; try { no = " #" + (idx + 1); } catch {}
+    m.href = "mailto:" + MAIL + "?subject=" + encodeURIComponent(GAMES[i].name + no); m.title = MAIL; m.setAttribute("aria-label", m.textContent + "، " + MAIL);
+    n.appendChild(m); el.appendChild(n);
   }
 
   // A page left open past midnight loads the new day: at once when its puzzle is finished; a puzzle still being played
   // is left alone unless the player was away for an hour (it is saved, and stays in the archive).
   const opened = today(); let away = 0, late = 0;             // late = finished after midnight: the result stays an hour
+  // Something was done in it: a puzzle only opened and never touched gives way to the new day's.
+  const begun = s => [s.guesses, s.solved, s.marks].some(a => a && a.length) || s.shown > 1 || s.cur > 0 || s.lock > 0 || (s.hints || []).some(Boolean)
+    || !!document.querySelector('.tile[aria-pressed="true"], .slot.full') || [...document.querySelectorAll("input[type=text], input:not([type])")].some(i => i.value);
   function newDay(){
     if (document.hidden || today() === opened) return;
-    let playing = false; try { playing = !!state && !state.done; } catch {}          // the game's own variable
+    let playing = false; try { playing = !!state && !state.done && begun(state); } catch {}          // the game's own variable
     if (late && Date.now() - late < 36e5) return;
-    if (!playing || (away && Date.now() - away > 36e5)) location.reload();
+    if (!playing || (away && Date.now() - away > 36e5)) location.replace(location.pathname);          // without ?p=, or it stays on the old puzzle
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else { newDay(); away = 0; } });
   // Back to this page, or another tab finished a game: the ticks and links are drawn again.

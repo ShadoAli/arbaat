@@ -39,7 +39,7 @@
            --card:#221f18; --line:#3d392e; --focus:#7aa7ff; }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{font-size:16px}
+  html{font-size:100%}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,"Geeza Pro","Segoe UI",system-ui,sans-serif;
        display:flex;justify-content:center;min-height:100vh;min-height:100dvh}
   main{width:100%;max-width:500px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
@@ -52,7 +52,7 @@
   .logo i:nth-child(1){height:40%;background:var(--l1)}.logo i:nth-child(2){height:60%;background:var(--l2)}
   .logo i:nth-child(3){height:80%;background:var(--l3)}.logo i:nth-child(4){height:100%;background:var(--l4)}
   h1{font-size:1.7rem;margin:0;font-weight:800;line-height:1.1}
-  .meta{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{color:var(--muted);font-size:.85rem;text-wrap:balance}
   @media (max-width:400px){ .hijri{display:none} }
   .tools{display:flex;gap:4px;flex:none}
   .iconbtn{width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:50%;cursor:pointer;padding:0}
@@ -161,7 +161,7 @@
     <div class="controls">
       <button class="btn" id="clearBtn">مسح</button>
       <button class="btn" id="mixBtn" aria-label="اخلط الحروف">خلط</button>
-      <button class="btn primary" id="hintBtn">تلميح</button>
+      <button class="btn" id="hintBtn">تلميح</button>
     </div>
   </div>
 
@@ -227,7 +227,7 @@
 <script src="data.js"></script>
 <script>
 "use strict";
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const DAYS = window.RATTIB || [];
 const LAUNCH = [2026, 11, 6];               // #1 = 6 Dec 2026, same as أربعات
 const N = 5;
@@ -250,6 +250,7 @@ const shortLabel = i => fShort ? fShort.format(dateOf(i)) : AR(i+1);
 let idx = latest;
 const qp = parseInt(new URLSearchParams(location.search).get("p"), 10);
 if (Number.isFinite(qp) && qp >= 1 && qp - 1 <= latest) idx = qp - 1;
+if (qp && idx === latest) try { history.replaceState(null, "", location.pathname); } catch {}          // a friend's link to today: tomorrow this page is tomorrow's
 
 // Seeded shuffle: everyone gets the same scramble. Never equal to the word itself.
 function rng(seed){ return () => { seed = (seed*1664525 + 1013904223) % 4294967296; return seed/4294967296; }; }
@@ -262,15 +263,16 @@ function scramble(word, seed){
 function sig(d){ let h = 0; for (const ch of d.t + "|" + d.w.map(x => x[0]).join("|")) h = (h*31 + ch.charCodeAt(0)) | 0; return h; }
 
 // Storage: localStorage if allowed, else memory for this visit.
-const mem = {};
+const mem = {}, unsaved = {};          // unsaved: a full storage kept the older copy, so this visit reads its own
 const store = {
-  get(k,d){ try{ const v = localStorage.getItem("rattib:"+k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); }catch{ return k in mem ? mem[k] : d; } },
-  set(k,v){ mem[k] = v; try{ localStorage.setItem("rattib:"+k, JSON.stringify(v)); }catch{} }
+  get(k,d){ if (unsaved[k]) return mem[k]; try{ const v = localStorage.getItem("rattib:"+k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); }catch{ return k in mem ? mem[k] : d; } },
+  set(k,v){ mem[k] = v; try{ localStorage.setItem("rattib:"+k, JSON.stringify(v)); unsaved[k] = false; }catch{ unsaved[k] = true; } }
 };
 const emptyStats = () => ({played:0, streak:0, best:0, last:-99, fast:0, dist:[0,0,0,0,0]});
 function getStats(){
   const s = Object.assign(emptyStats(), store.get("stats", {}));
   if (!Array.isArray(s.dist) || s.dist.length !== 5) s.dist = [0,0,0,0,0];
+  if (s.last > latest + 1) s.last = latest - 1;          // the device's date was once ahead: days count again
   if (s.last < latest - 1) s.streak = 0;
   return s;
 }
@@ -352,9 +354,11 @@ function render(){
   clock();
 }
 
-// Finished in another tab: show that result, never write over it.
+// Finished, or further on, in another tab: show that, never write over it.
+const steps = st => 10 * st.cur + st.lock + st.hints.reduce((a, b) => a + b, 0);
 function stale(){
-  if (state.done || !getState(idx)?.done) return false;
+  const st = state.done ? null : getState(idx);
+  if (!st || !(st.done || steps(st) > steps(state))) return false;
   load(); return true;
 }
 addEventListener("storage", e => { if (e.key === "rattib:p" + idx && !busy) stale(); });
@@ -429,6 +433,7 @@ async function check(){
 function finish(){
   state.done = true;
   state.ms = state.started ? Date.now() - state.started : 0;
+  if (idx !== latest || outOfPuzzles) state.late = true;          // an old day from the archive: no 🔥 for it
   store.set("p"+idx, state);
   if (idx === latest && !outOfPuzzles){
     const s = getStats();
@@ -456,7 +461,7 @@ function clock(){
 function squares(){ return state.hints.map(h => h ? "🟨" : "🟩").join(""); }
 function shareText(){
   const head = "رتّب #" + AR(idx+1) + " · " + AR(N) + "/" + AR(N) + (state.ms ? " في " + timeText(state.ms) : "") + " · " + hintsText(totalHints());
-  return head + "\n" + squares() + "\n" + SITE + (idx === dayNumber(new Date()) - DAY0 ? "" : "?p=" + (idx+1));
+  return head + "\n" + squares() + "\n" + SITE + "?p=" + (idx+1);
 }
 
 function renderEnd(){
@@ -564,14 +569,19 @@ addEventListener("keydown", e => {
   if (document.querySelector("dialog[open]") || !state || state.done || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Backspace"){ e.preventDefault(); if (placed.length > state.lock) unplace(placed.length - 1); return; }
   if (e.key === "Escape"){ clearAll(); return; }
+  if (/^ل[اأإآ]$/.test(e.key)){ e.preventDefault(); type("ل"); type(e.key[1]); return; }          // one key on an Arabic keyboard, two letters
   if (e.key.length === 1){
     if (e.target && e.target.tagName === "BUTTON" && (e.key === " " )) return;   // Space still presses a focused button
-    const free = k => !placed.includes(k);
-    let j = letters.findIndex((l, k) => l === e.key && free(k));
-    if (j < 0) j = letters.findIndex((l, k) => fold(l) === fold(e.key) && free(k));   // ا finds أ, ه finds ة…
-    if (j >= 0){ e.preventDefault(); place(j); }
+    if (type(e.key)) e.preventDefault();
   }
 });
+function type(c){
+  const free = k => !placed.includes(k);
+  let j = letters.findIndex((l, k) => l === c && free(k));
+  if (j < 0) j = letters.findIndex((l, k) => fold(l) === fold(c) && free(k));   // ا finds أ, ه finds ة…
+  if (j >= 0) place(j);
+  return j >= 0;
+}
 $("ver").textContent = "الإصدار " + AR(VERSION);
 
 if (window.HUB) HUB.strip("rattib");

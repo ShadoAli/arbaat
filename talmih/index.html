@@ -39,7 +39,7 @@
            --card:#221f18; --line:#3d392e; --focus:#7aa7ff; }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{font-size:16px}
+  html{font-size:100%}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,"Geeza Pro","Segoe UI",system-ui,sans-serif;
        display:flex;justify-content:center;min-height:100vh;min-height:100dvh}
   main{width:100%;max-width:500px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
@@ -52,7 +52,7 @@
   .logo i:nth-child(1){width:40%;background:var(--l4)}.logo i:nth-child(2){width:55%;background:var(--l3)}
   .logo i:nth-child(3){width:70%;background:var(--l2)}.logo i:nth-child(4){width:85%;background:var(--l1)}.logo i:nth-child(5){width:100%;background:var(--ink)}
   h1{font-size:1.7rem;margin:0;font-weight:800;line-height:1.1}
-  .meta{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{color:var(--muted);font-size:.85rem;text-wrap:balance}
   @media (max-width:400px){ .hijri{display:none} }
   .tools{display:flex;gap:4px;flex:none}
   .iconbtn{width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:50%;cursor:pointer;padding:0}
@@ -182,9 +182,7 @@
     <li>كل تخمين خاطئ أو «تلميح آخر» يكشف التلميح التالي.</li>
     <li>لديك ٥ تلميحات. كلما خمّنت أبكر كانت نتيجتك أفضل.</li>
     <li>مع التلميح الخامس يظهر عدد حروف الجواب.</li>
-    <li>خطأ إملائي بحرف واحد لا يُحسب عليك.</li>
-    <li>في النتيجة: 🟥 تخمين خاطئ، ⬛ تلميح دون تخمين.</li>
-    <li>لا تقلق من الهمزات والتشكيل و«ال»، فهي لا تُحسب.</li>
+    <li>لا تُحسب الهمزات ولا «ال» ولا خطأ إملائي بحرف واحد.</li>
   </ul>
   <p style="margin-bottom:4px"><b>مثال</b></p>
   <p class="sub">١. يبني بيته بنفسه. ٢. يعمل ليلًا ونهارًا. ٣. يصنع خيوطًا أقوى من الفولاذ وزنًا بوزن…</p>
@@ -212,7 +210,7 @@
 <script src="data.js"></script>
 <script>
 "use strict";
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const DAYS = window.TALMIH || [];
 const LAUNCH = [2026, 11, 6];               // #1 = 6 Dec 2026, same as أربعات
 const MAX = 5;
@@ -234,6 +232,7 @@ const shortLabel = i => fShort ? fShort.format(dateOf(i)) : AR(i+1);
 let idx = latest;
 const qp = parseInt(new URLSearchParams(location.search).get("p"), 10);
 if (Number.isFinite(qp) && qp >= 1 && qp - 1 <= latest) idx = qp - 1;
+if (qp && idx === latest) try { history.replaceState(null, "", location.pathname); } catch {}          // a friend's link to today: tomorrow this page is tomorrow's
 
 // Forgiving Arabic match. Same rules as norm() in tools/build_games.py.
 function norm(s){
@@ -242,7 +241,7 @@ function norm(s){
     .replace(/ی/g, "ي").replace(/ک/g, "ك").replace(/[ھە]/g, "ه")          // Persian/Urdu keyboard letters
     .replace(/[^\p{L}\p{N}\s_]/gu, " ");
   return s.split(/\s+/).filter(Boolean).map(w => w.startsWith("ال") && w.length > 3 ? w.slice(2) : w)
-    .map(w => w === "ابن" ? "بن" : w).join(" ");
+    .map(w => w === "ابن" ? "بن" : w.length > 2 ? w.replace(/ء$/, "") : w).join(" ");          // الحمرا is الحمراء
 }
 const key = s => norm(s).replace(/ /g, "");
 // Typo distance (Levenshtein), used for "قريب" on a one-letter slip.
@@ -268,15 +267,16 @@ const sig = d => "a" + hash(d.a);
 const LEGACY = 70;   // days 1-70 kept their answers since 1.2.0 (whose saves used a numeric sig over answer + clues)
 
 // Storage: localStorage if allowed, else memory for this visit.
-const mem = {};
+const mem = {}, unsaved = {};          // unsaved: a full storage kept the older copy, so this visit reads its own
 const store = {
-  get(k,d){ try{ const v = localStorage.getItem("talmih:"+k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); }catch{ return k in mem ? mem[k] : d; } },
-  set(k,v){ mem[k] = v; try{ localStorage.setItem("talmih:"+k, JSON.stringify(v)); }catch{} }
+  get(k,d){ if (unsaved[k]) return mem[k]; try{ const v = localStorage.getItem("talmih:"+k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); }catch{ return k in mem ? mem[k] : d; } },
+  set(k,v){ mem[k] = v; try{ localStorage.setItem("talmih:"+k, JSON.stringify(v)); unsaved[k] = false; }catch{ unsaved[k] = true; } }
 };
 const emptyStats = () => ({played:0, won:0, streak:0, best:0, last:-99, dist:[0,0,0,0,0]});
 function getStats(){
   const s = Object.assign(emptyStats(), store.get("stats", {}));
   if (!Array.isArray(s.dist) || s.dist.length !== MAX) s.dist = [0,0,0,0,0];
+  if (s.last > latest + 1) s.last = latest - 1;          // the device's date was once ahead: days count again
   if (s.last < latest - 1) s.streak = 0;
   return s;
 }
@@ -338,9 +338,11 @@ function start(){ if (!state.started){ state.started = Date.now(); } }
 const say = t => { $("say").textContent = ""; setTimeout(() => $("say").textContent = t, 50); };
 let giveUp = 0;
 
-// Finished in another tab: show that result, never write over it.
+// Finished, or further on, in another tab: show that, never write over it.
+const steps = st => st.shown + st.guesses.length;
 function stale(){
-  if (state.done || !getState(idx)?.done) return false;
+  const st = state.done ? null : getState(idx);
+  if (!st || !(st.done || steps(st) > steps(state))) return false;
   load(); return true;
 }
 addEventListener("storage", e => { if (e.key === "talmih:p" + idx && !state.done) stale(); });
@@ -354,7 +356,7 @@ function guess(e){
   if (state.guesses.some(g => key(g.g) === k)) { toast("جرّبتها من قبل"); return; }
   const answers = [D.a, ...(D.alts || [])].map(key);
   const ok = answers.includes(k);
-  if (!ok && answers.some(a => [...a].length >= 4 && dist(a, k) <= 1)){       // one-letter slip: free retry
+  if (!ok && answers.some(a => [...a].length >= 4 && Math.min(dist(a, k), dist(a.replace(/ء/g, ""), k.replace(/ء/g, "")), dist(a + "ء", k)) <= 1)){       // one-letter slip: free retry
     toast("قريب جدًا! راجع الإملاء", 2200); say("قريب جدًا، راجع الإملاء"); $("guess").select(); return;
   }
   state.guesses.push({g: raw.slice(0, 40), at: state.shown - 1});
@@ -392,6 +394,7 @@ function finish(won){
   state.won = won; state.done = true;
   if (won) state.score = state.shown;
   if (state.started) state.ms = Math.max(1000, Date.now() - state.started);
+  if (idx !== latest || outOfPuzzles) state.late = true;          // an old day from the archive: no 🔥 for it
   store.set("p"+idx, state);
   if (idx === latest && !outOfPuzzles){
     const s = getStats();
@@ -414,8 +417,8 @@ function squares(){
 }
 function timeText(ms){ const s = Math.round(ms/1000); return s >= 3600 ? "أكثر من ساعة" : "⁦" + AR(Math.floor(s/60) + ":" + String(s%60).padStart(2,"0")) + "⁩"; }
 function shareText(){
-  const head = "تلميح #" + AR(idx+1) + " " + (state.won ? AR(state.score) : "✗") + "/" + AR(MAX) + (state.won && state.ms ? " في " + timeText(state.ms) : "");
-  return head + "\n" + squares() + "\n" + SITE + (idx === dayNumber(new Date()) - DAY0 ? "" : "?p=" + (idx+1));
+  const head = "تلميح #" + AR(idx+1) + " " + (state.won ? "· من التلميح " + AR(state.score) : "· لم أعرفها") + (state.won && state.ms ? " في " + timeText(state.ms) : "");
+  return head + "\n" + squares() + "\n" + SITE + "?p=" + (idx+1);
 }
 
 function renderEnd(){
